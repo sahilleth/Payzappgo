@@ -8,7 +8,7 @@ Episode topics are provisional planning labels. Each chunk requires its own user
 | 02 | Double-entry ledger and migrations | Complete |
 | 03 | SQL generation and ledger persistence | Complete |
 | 04 | Shared configuration, logging, middleware and errors | Complete |
-| 05 | Wallet API, deposits and pagination | Pending |
+| 05 | Wallet API, deposits and pagination | Complete |
 | 06 | Concurrent transfers and lock ordering | Pending |
 | 07 | Idempotency and Redis | Pending |
 | 08 | Authentication and token rotation | Pending |
@@ -113,4 +113,14 @@ The executable returned JSON 404 and 405 with correlated IDs and baseline
 headers. With a disposable database on a stable port, readiness recovered
 200/503/200. Liveness stayed available. SIGTERM drained an active readiness
 request with 503 and exited cleanly. No sensitive test markers appeared in
-the JSON logs. See PLATFORM.md and LIMITATIONS.md. Await Chunk 05 authorization.
+the JSON logs. See PLATFORM.md and LIMITATIONS.md.
+
+## Chunk 05 verification — 2026-12-16
+
+Implemented the six opt-in routes in WALLET.md. Go build, vet, unit and race
+tests, make check, sqlc-check, test-integration, test-ledger, test-store,
+test-wallet and smoke-wallet passed. Swagger CLI 4.0.4 validated the contract.
+The isolated executable run produced balanced INR journals of 10000 and 250
+and a posted balance of 10250. Readiness recovered after a database restart.
+Development stayed at clean migration 2 with zero accounts, journals and
+entries. The Episode 05 branch revision discrepancy is in REFERENCE_PARITY.md.

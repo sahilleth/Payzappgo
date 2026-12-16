@@ -52,7 +52,8 @@ func commitError(err error) error {
 		return nil
 	}
 	var p *pgconn.PgError
-	if errors.As(err, &p) {
+	// Connection failures or statement-completion-unknown at COMMIT cannot prove rollback.
+	if errors.As(err, &p) && classify(p) != ErrUnavailable && p.Code != "40003" {
 		return mapped(err, ErrStorage)
 	}
 	return &failure{ErrCommit, err}

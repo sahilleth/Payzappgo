@@ -4,7 +4,7 @@ The wallet uses Go net/http and slog. internal/platform/config validates process
 settings, logging owns the structured output and context correlation, postgres
 creates a lazy pgx pool, and httpx owns HTTP middleware, the public error catalog,
 JSON and server lifecycle. cmd/wallet wires these components, defines the two
-probe routes and translates ledger failures without transport imports in ledger.
+probe routes and delegates ledger error translation to internal/wallet.
 
 ## Configuration reference
 
@@ -90,3 +90,10 @@ Run `go test -race -count=1 ./internal/platform/... ./cmd/wallet` and
 `make sqlc-check`, `make test-integration`, `make test-ledger`,
 `make test-store` and `make migrate-status`. See DEPLOYMENT.md for runtime
 checks and LIMITATIONS.md for future work.
+
+## Wallet overrides
+DEV_WALLET_API and SANDBOX_FUNDING are false by default. See WALLET.md for
+loopback and environment checks. JSON decoding rejects duplicate keys including
+case variants and escaped equivalents. After MarkMutation, an expired deadline
+before response commitment yields 500 COMMIT_UNKNOWN instead of the ordinary
+504. An already committed response cannot be rewritten.

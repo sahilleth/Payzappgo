@@ -13,6 +13,7 @@ import (
 )
 
 type Config struct {
+	WalletAPI, Funding        bool
 	Name, Env, Address        string
 	Level                     slog.Level
 	Format                    string
@@ -122,6 +123,20 @@ func load(lookup func(string) (string, bool)) (Config, error) {
 	local := db.Host == "localhost" || ip.IsLoopback()
 	check(db.SSLMode == "verify-full" || db.SSLMode == "disable" && local && (c.Env == "development" || c.Env == "test"), "DB_SSLMODE must be verify-full except for local development or tests where disable is allowed")
 	check(c.Write > db.Timeout, "WRITE_TIMEOUT must exceed DB_TIMEOUT")
+	flag := func(key string) bool {
+		v := get(key, "false")
+		check(v == "true" || v == "false", key+" must be true or false")
+		return v == "true"
+	}
+	c.WalletAPI = flag("DEV_WALLET_API")
+	c.Funding = flag("SANDBOX_FUNDING")
+	check(!c.Funding || c.WalletAPI, "SANDBOX_FUNDING requires DEV_WALLET_API")
+	if c.WalletAPI {
+		addr, _, _ := net.SplitHostPort(c.Address)
+		check(c.Env == "development" || c.Env == "test", "DEV_WALLET_API requires development or test")
+		check(net.ParseIP(addr).IsLoopback(), "DEV_WALLET_API requires a literal loopback HTTP_HOST")
+		check(ip.IsLoopback(), "DEV_WALLET_API requires a literal loopback DB_HOST")
+	}
 	c.DB = db
 	if len(errs) > 0 {
 		return Config{}, errors.Join(errs...)

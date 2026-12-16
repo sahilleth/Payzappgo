@@ -53,3 +53,30 @@ func TestHTTPAndPool(t *testing.T) {
 		}
 	}
 }
+
+func TestSandboxBoundary(t *testing.T) {
+	c, err := from(nil)
+	if err != nil || c.WalletAPI || c.Funding {
+		t.Fatal("unsafe defaults")
+	}
+	for _, env := range []string{"production", "staging"} {
+		for _, fund := range []string{"true", "false"} {
+			if _, err := from(map[string]string{"APP_ENV": env, "DB_SSLMODE": "verify-full", "DEV_WALLET_API": "true", "SANDBOX_FUNDING": fund}); err == nil {
+				t.Fatal(env)
+			}
+		}
+	}
+	for _, host := range []string{"0.0.0.0", "::", "localhost", "192.168.1.1"} {
+		if _, err := from(map[string]string{"DEV_WALLET_API": "true", "HTTP_HOST": host}); err == nil {
+			t.Fatal(host)
+		}
+	}
+	for _, m := range []map[string]string{{"SANDBOX_FUNDING": "true"}, {"DEV_WALLET_API": "yes"}, {"DEV_WALLET_API": "true", "DB_HOST": "db.example", "DB_SSLMODE": "verify-full"}} {
+		if _, err := from(m); err == nil {
+			t.Fatal("accepted unsafe flags")
+		}
+	}
+	if c, e := from(map[string]string{"DEV_WALLET_API": "true", "SANDBOX_FUNDING": "true", "HTTP_HOST": "::1"}); e != nil || !c.Funding {
+		t.Fatal(e)
+	}
+}

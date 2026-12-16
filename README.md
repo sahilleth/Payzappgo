@@ -2,7 +2,7 @@
 
 A distributed payments engineering sandbox. **Never use real money, real customer
 data or production credentials.** The foundation runs a wallet HTTP process and
-PostgreSQL with a [double-entry ledger](docs/LEDGER.md). HTTP exposes only
+PostgreSQL with a [double-entry ledger](docs/LEDGER.md). By default HTTP exposes only
 liveness and readiness. The accounting demonstration runs in an isolated database.
 
 ## Run locally
@@ -61,3 +61,9 @@ To correlate a request with its access log, run
 `curl -i -H 'X-Request-ID: probe-04' http://127.0.0.1:8081/healthz`.
 Use `LOG_FORMAT=json make run-wallet` for structured JSON logs.
 Run `go test -race -count=1 ./internal/platform/... ./cmd/wallet` for focused tests.
+
+## Local wallet sandbox
+Follow the [wallet walkthrough](docs/WALLET.md) for opt-in loopback setup,
+synthetic ownership and funding, history and duplicate investigation.
+See [OpenAPI](api/wallet.v1.json). Run make test-wallet for isolated PostgreSQL
+coverage and make smoke-wallet with Python 3 and Docker for disposable HTTP tests.

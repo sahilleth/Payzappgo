@@ -102,6 +102,22 @@ func (q *Queries) CreateWallet(ctx context.Context, arg CreateWalletParams) (Acc
 	return i, err
 }
 
+const ensureFunding = `-- name: EnsureFunding :exec
+INSERT INTO accounts(id,name,kind,currency)
+VALUES ($1,'sandbox-settlement','asset',$2)
+ON CONFLICT (id) DO NOTHING
+`
+
+type EnsureFundingParams struct {
+	ID       uuid.UUID
+	Currency string
+}
+
+func (q *Queries) EnsureFunding(ctx context.Context, arg EnsureFundingParams) error {
+	_, err := q.db.Exec(ctx, ensureFunding, arg.ID, arg.Currency)
+	return err
+}
+
 const wallet = `-- name: Wallet :one
 SELECT id, owner_id, name, currency, kind, normal_balance, created_at, revision FROM accounts WHERE owner_id = $1::uuid AND currency = $2
 `

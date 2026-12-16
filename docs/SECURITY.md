@@ -9,7 +9,7 @@ configuration, connection strings or raw driver errors.
 
 Compose initializes a privileged bootstrap role. This is a local sandbox limitation.
 Use separate restricted runtime roles, managed secrets, transport security and
-authenticated endpoints before any nonlocal use. No payment APIs exist.
+authenticated endpoints before any nonlocal use. No real payment processing is available.
 
 ## Ledger controls
 
@@ -41,3 +41,10 @@ Responses use no-store, nosniff, no-referrer and frame denial. There is no
 cross-origin opt-in or HSTS on local HTTP. Future gateway and trusted TLS
 ingress configuration must enforce HTTPS, deliberate origin policy and
 production HSTS after HTTPS rollout. Internal mTLS remains planned.
+
+## Development identity
+Anyone who knows an owner UUID can impersonate that owner locally. Never proxy,
+tunnel or publish the sandbox. Both hosts must be literal loopback addresses
+and the environment must be development or test. Use disposable synthetic
+data. Keep owner IDs, references and financial payloads out of logs. Treat
+ambiguous writes as unresolved and investigate before further action.

@@ -15,3 +15,7 @@ The sqlc configuration, query layout and store design draw on payments Episode
 
 The shared HTTP and logging conventions draw on payments Episode 04
 (32b45e680d00f32b3fa5cb57934e8a74714a4480) under the same MIT notice.
+
+The wallet service, synthetic funding and pagination design draw on payments
+Episode 05 (b0b2c7f9b5e41fc4c69933c7e3b009222341c6c3) under the same MIT
+notice. Copyright (c) 2026 dev-marker.

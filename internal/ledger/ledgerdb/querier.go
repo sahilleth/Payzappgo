@@ -6,6 +6,7 @@ package ledgerdb
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -19,12 +20,16 @@ type Querier interface {
 	CreateSystem(ctx context.Context, arg CreateSystemParams) (Account, error)
 	CreateWallet(ctx context.Context, arg CreateWalletParams) (Account, error)
 	Draft(ctx context.Context, arg DraftParams) (Transaction, error)
+	EnsureFunding(ctx context.Context, arg EnsureFundingParams) error
 	Entries(ctx context.Context, arg EntriesParams) ([]Entry, error)
 	History(ctx context.Context, arg HistoryParams) ([]Entry, error)
+	HistoryAnchor(ctx context.Context, arg HistoryAnchorParams) (*time.Time, error)
 	Journal(ctx context.Context, id uuid.UUID) (Transaction, error)
+	JournalSize(ctx context.Context, transactionID uuid.UUID) (int64, error)
 	Lines(ctx context.Context, transactionID uuid.UUID) ([]Entry, error)
 	LockJournal(ctx context.Context, id uuid.UUID) (Transaction, error)
 	Post(ctx context.Context, id uuid.UUID) (Transaction, error)
+	PostedPage(ctx context.Context, arg PostedPageParams) ([]PostedPageRow, error)
 	Reversal(ctx context.Context, arg ReversalParams) (Transaction, error)
 	State(ctx context.Context, id uuid.UUID) (string, error)
 	Void(ctx context.Context, id uuid.UUID) (Transaction, error)

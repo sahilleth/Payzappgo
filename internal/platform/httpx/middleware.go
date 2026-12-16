@@ -149,8 +149,15 @@ type deadlineWriter struct {
 	http.ResponseWriter
 	ctx       context.Context
 	committed bool
+	mutation  bool
 }
 
+// MarkMutation makes an expired write request report uncertainty rather than imply rollback.
+func MarkMutation(w http.ResponseWriter) {
+	if dw, ok := w.(*deadlineWriter); ok {
+		dw.mutation = true
+	}
+}
 func (w *deadlineWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 func (w *deadlineWriter) WriteHeader(status int) {
 	if w.ctx.Err() != nil {
@@ -193,7 +200,12 @@ func Deadline(timeout time.Duration, next http.Handler) http.Handler {
 				panic(http.ErrAbortHandler)
 			}
 			w.Header().Del("Content-Length")
-			WriteError(w, r, ctx.Err())
+			if dw.mutation {
+				w.Header().Del("Location")
+				WriteError(w, r, &Error{Uncertain, ctx.Err()})
+			} else {
+				WriteError(w, r, ctx.Err())
+			}
 		}
 	})
 }

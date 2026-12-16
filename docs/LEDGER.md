@@ -1,7 +1,7 @@
 # Wallet ledger
 
 This is a PostgreSQL 17 sandbox. All examples use synthetic accounts. The HTTP
-service exposes probes only. No external settlement takes place.
+service defaults to probes only. No external settlement takes place.
 
 ## Accounts and units
 
@@ -153,3 +153,9 @@ Use [the internal store](PERSISTENCE.md) for complete journal writes and
 reversals. Migration 2 retains the original accounting rules and gives
 posting failures stable constraint identifiers. The store retries only
 confirmed serialization and deadlock aborts. It has no public financial routes.
+
+## Wallet posting limits
+A sandbox deposit debits the currency settlement asset and credits the owner
+liability in one Execute call. The Go store caps journals at 100 entries,
+including reversals. Reads request 101 to detect overflow. SQL accounting
+rules remain unchanged. See [WALLET.md](WALLET.md) for verification.

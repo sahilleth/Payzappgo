@@ -1,5 +1,6 @@
 .PHONY: help fmt vet build test test-race test-integration run-wallet infra-up infra-down infra-logs check
 help:
+	@echo "Wallet: test-wallet smoke-wallet"
 	@echo "Persistence: sqlc-generate sqlc-check test-store migrate-create name=example"
 	@echo 'Go: fmt vet build test test-race check'
 	@echo "Ledger: migrate-up migrate-status migrate-down (requires CONFIRM_DOWN) test-ledger"
@@ -41,3 +42,11 @@ test-store:
 	go test -count=1 -race -tags=store -timeout=90s -v ./cmd/migrate ./internal/ledger
 migrate-create:
 	go run ./cmd/migrate create
+
+.PHONY: test-wallet smoke-wallet
+test-wallet:
+	go test -race -count=1 -tags=wallet -timeout=90s -v ./cmd/migrate ./internal/wallet ./cmd/wallet
+smoke-wallet:
+	go build -o bin/wallet ./cmd/wallet
+	go build -o bin/migrate ./cmd/migrate
+	python3 scripts/smoke_wallet.py

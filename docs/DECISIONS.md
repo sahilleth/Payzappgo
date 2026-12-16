@@ -47,3 +47,13 @@
 - Use static routes, field allowlisting and a fixed public error catalog.
   Preserve the existing probe bodies and distinguish uncertain commits from
   confirmed conflicts. Only the wallet adapter depends on ledger codes.
+
+## Wallet sandbox
+- Keep the two local switches independent so metadata testing needs no settlement
+  accounts. Require explicit identity for every operation to exercise ownership.
+- Deterministic asset IDs and conflict verification reuse migration 2 without
+  reseeding. Post both lines through Execute to preserve rollback and retry rules.
+- Resolve an entry cursor against scoped posted rows to avoid trusting client
+  timestamps. Entry IDs break ties when one journal has multiple lines.
+- Treat write deadlines conservatively because a late commit can survive client
+  cancellation. Investigate by reference instead of replaying the write.

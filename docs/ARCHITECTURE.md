@@ -15,7 +15,7 @@ enforce posting. See [the ledger ER diagram](LEDGER.md#schema).
 
 ## Planned
 The REST gateway will route authenticated requests. Auth will manage identities
-and JWTs. Wallet will expose ledger operations and add holds. Transfer will coordinate
+and JWTs. Wallet will add holds. Transfer will coordinate
 sagas. Notification and webhook will consume events for independent deliveries.
 Planned infrastructure includes Redis, gRPC/Protobuf, a transactional outbox,
 NATS JetStream, OpenTelemetry, Prometheus, Grafana, Jaeger, k6, GitHub Actions,
@@ -34,5 +34,10 @@ See [persistence](PERSISTENCE.md).
 The [shared platform](PLATFORM.md) applies request identification, security
 headers, access logging, recovery, execution deadline and size checks before
 wallet routing. The wallet owns ledger-to-HTTP error translation. Neither
-ledger nor shared middleware imports the wallet executable. No financial
-operation is reachable over HTTP.
+ledger nor shared middleware imports the wallet executable. Business routes default to disabled.
+
+In development or test, cmd/wallet can register internal/wallet handlers on
+the same server. They validate the owner header and transport models. The
+service checks ownership and delegates to internal/ledger and generated pgx
+queries. PostgreSQL remains authoritative for posting and balances. See
+[wallet boundaries](WALLET.md).

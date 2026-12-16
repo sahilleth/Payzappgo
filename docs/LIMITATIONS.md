@@ -13,7 +13,7 @@ None identified.
 |---|---|---|---|---|
 | 02 | 03 | Medium | Resolved | Generated persistence and store now exercised by TestStore |
 | 04 | 10 | Medium | Planned | Origin policy and forwarding trust belong at the gateway. Current probes do not enable CORS |
-| 02 | 05 | Medium | Planned | Wallet business endpoints. cmd/wallet exposes probes only |
+| 02 | 05 | Medium | Resolved | make smoke-wallet verified six opt-in routes and disabled-mode 404 |
 | 03 | 06 | Medium | Planned | Transfer-specific locking and retry policy beyond generic journal operations |
 | 02 | 07 | High | Planned | Request idempotency. Unique references reject duplicates without replaying responses |
 | 02 | 08 | High | Planned | Authentication. Owner UUIDs identify accounts only |
@@ -38,7 +38,10 @@ None identified.
 
 | Origin | Target | Severity | Status | Evidence and remediation |
 |---|---|---|---|---|
-| 03 | 05 | Medium | Open | HTTP bytes are bounded in Chunk 04. Complete journals still materialize all lines. Add business-level count limits before exposure |
+| 03 | 05 | Medium | Resolved | TestWallet posted 100 lines and rejected 101. Complete reads use LIMIT 101 and reject overflow |
 | 04 | 22 | Medium | Open | Body limit middleware buffers bounded input and the decoder reads it again. Profile concurrent memory use and share validated bytes if needed |
 | 02 | 21 | High | Open | Bootstrap role can bypass triggers. Separate application, migration and test privileges before shared use |
 | 02 | 22 | Medium | Open | Posting updates account revisions and aggregates history. Profile contention and optimize measured bottlenecks while retaining atomicity |
+
+The 100-line cap applies to Go store operations. Direct SQL writers can still
+create larger journals. Complete reads reject them without truncation.

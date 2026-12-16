@@ -5,12 +5,15 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
+	"github.com/sahilleth/Payzappgo/internal/ledger"
 	"github.com/sahilleth/Payzappgo/internal/platform/config"
 	"github.com/sahilleth/Payzappgo/internal/platform/httpx"
 	"github.com/sahilleth/Payzappgo/internal/platform/logging"
 	"github.com/sahilleth/Payzappgo/internal/platform/postgres"
+	"github.com/sahilleth/Payzappgo/internal/wallet"
 )
 
 func main() {
@@ -32,7 +35,7 @@ func run() error {
 		return err
 	}
 	defer pool.Close()
-	return httpx.Run(ctx, c, logger, routes(func(request context.Context) error {
+	probes := routes(func(request context.Context) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
@@ -40,7 +43,25 @@ func run() error {
 			return err
 		}
 		return ctx.Err()
-	}, c.DB.Timeout))
+	}, c.DB.Timeout)
+	if !c.WalletAPI {
+		return httpx.Run(ctx, c, logger, probes)
+	}
+	svc := wallet.New(ledger.New(pool, 3), c.Funding)
+	initCtx, cancel := context.WithTimeout(ctx, c.DB.Timeout)
+	if err := svc.Initialize(initCtx); err != nil {
+		logger.Warn("sandbox initialization deferred")
+	}
+	cancel()
+	api := wallet.Handler(svc, c.MaxBody)
+	logger.Warn("development wallet API enabled without authentication")
+	return httpx.Run(ctx, c, logger, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/v1/") {
+			api.ServeHTTP(w, r)
+			return
+		}
+		probes.ServeHTTP(w, r)
+	}))
 }
 
 func routes(ping func(context.Context) error, timeout time.Duration) http.Handler {

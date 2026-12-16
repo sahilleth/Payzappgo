@@ -77,6 +77,11 @@ func TestMapping(t *testing.T) {
 			t.Fatal(tc, err)
 		}
 	}
+	for _, state := range []string{"08007", "40003", "57P01"} {
+		if !errors.Is(commitError(&pgconn.PgError{Code: state}), ErrCommit) {
+			t.Fatal(state)
+		}
+	}
 	if !errors.Is(commitError(errors.New("connection lost")), ErrCommit) {
 		t.Fatal("ambiguous commit")
 	}

@@ -8,6 +8,8 @@ import (
 	db "github.com/sahilleth/Payzappgo/internal/ledger/ledgerdb"
 )
 
+const MaxJournalEntries = 100
+
 func (s *Store) CreateWallet(ctx context.Context, owner uuid.UUID, name string, c Currency) (Account, error) {
 	if owner == uuid.Nil || strings.TrimSpace(name) == "" {
 		return Account{}, ErrInvalid
@@ -15,7 +17,9 @@ func (s *Store) CreateWallet(ctx context.Context, owner uuid.UUID, name string, 
 	if !c.Valid() {
 		return Account{}, ErrCurrency
 	}
-	return account(db.New(s.pool).CreateWallet(ctx, db.CreateWalletParams{Owner: owner, Name: name, Currency: string(c)}))
+	return transact(ctx, s, func(q *db.Queries) (Account, error) {
+		return account(q.CreateWallet(ctx, db.CreateWalletParams{Owner: owner, Name: name, Currency: string(c)}))
+	})
 }
 func (s *Store) CreateSystem(ctx context.Context, name string, c Currency, k Kind) (Account, error) {
 	if !k.Valid() || strings.TrimSpace(name) == "" {
@@ -124,6 +128,13 @@ func (s *Store) AddEntry(ctx context.Context, id uuid.UUID, l Line) error {
 		if err != nil {
 			return struct{}{}, err
 		}
+		n, err := q.JournalSize(ctx, id)
+		if err != nil {
+			return struct{}{}, err
+		}
+		if n >= MaxJournalEntries {
+			return struct{}{}, ErrInvalid
+		}
 		return struct{}{}, add(ctx, q, j, l)
 	})
 	return err
@@ -133,7 +144,11 @@ func complete(ctx context.Context, q *db.Queries, j db.Transaction, err error) (
 		return Journal{}, mapped(err, ErrJournal)
 	}
 	out := journal(j)
-	out.Entries, err = entries(q.Lines(ctx, j.ID))
+	rows, err := q.Lines(ctx, j.ID)
+	if len(rows) > MaxJournalEntries {
+		return Journal{}, ErrInvalid
+	}
+	out.Entries, err = entries(rows, err)
 	return out, err
 }
 func post(ctx context.Context, q *db.Queries, id uuid.UUID) (Journal, error) {
@@ -158,6 +173,12 @@ func (s *Store) Void(ctx context.Context, id uuid.UUID) error {
 	return err
 }
 func (s *Store) Execute(ctx context.Context, h Header, lines []Line) (Journal, error) {
+	if len(lines) < 2 {
+		return Journal{}, ErrUnbalanced
+	}
+	if len(lines) > MaxJournalEntries {
+		return Journal{}, ErrInvalid
+	}
 	return transact(ctx, s, func(q *db.Queries) (Journal, error) {
 		j, err := draft(ctx, q, h)
 		if err != nil {
@@ -182,6 +203,13 @@ func (s *Store) Reverse(ctx context.Context, id uuid.UUID, ref string) (Journal,
 		}
 		if st != string(Posted) {
 			return Journal{}, ErrState
+		}
+		n, err := q.JournalSize(ctx, id)
+		if err != nil {
+			return Journal{}, err
+		}
+		if n > MaxJournalEntries {
+			return Journal{}, ErrInvalid
 		}
 		j, err := q.Reversal(ctx, db.ReversalParams{Ref: ref, Original: id})
 		if err != nil {

@@ -1,6 +1,6 @@
 # Reference parity
 
-Episodes 01–04 inspected at e72c8be, 28eeb85, 3a0159f and 32b45e6. Later rows use branch history for inventory only.
+Episodes 01–05 inspected at e72c8be, 28eeb85, 3a0159f, 32b45e6 and b0b2c7f. Later rows use branch history for inventory only.
 Statuses are Implemented, Partial, Pending, Not verified and Not applicable.
 Pending indicates work outside the current implementation. Partial means only
 some features exist. No later episode has undergone full source or runtime review.
@@ -22,7 +22,11 @@ some features exist. No later episode has undergone full source or runtime revie
 | Local additions | Sealed posting, exact reversals, overdraft guards and isolated SQL suite | Implemented |
 | ep03 | SQL generation and ledger persistence | Implemented |
 | ep04 | Shared configuration, logging, middleware and errors | Implemented |
-| ep05 | Wallet API, deposits and pagination | Pending |
+| ep05 | Wallet creation, metadata and posted balance | Implemented |
+| ep05 | Atomic sandbox deposits | Implemented |
+| ep05 | Settlement currency coverage | Partial |
+| ep05 | Posted entry history and keyset pagination | Implemented |
+| ep05 | Handler validation and integration tests | Implemented |
 | ep06 | Concurrent transfers and lock ordering | Pending |
 | ep07 | Idempotency and Redis | Pending |
 | ep08 | Authentication and token rotation | Pending |
@@ -94,3 +98,30 @@ adapter keep ledger codes independent. Additional coverage includes cancellation
 bounded payloads, secure headers, concurrent request isolation, real dependency
 recovery and in-flight shutdown. Version stamping and reference-specific
 environment variable names are outside the local contract.
+
+## Episode 05 comparison
+
+Read-only comparison of origin/ep04 (32b45e6) to origin/ep05 covered 12 files.
+The supplied 9cbace3 could not be resolved. Both the local branch reference and
+upstream advertised b0b2c7f9b5e41fc4c69933c7e3b009222341c6c3. The assessment
+applies to that branch tip.
+
+The reference adds wallet handlers, a service, query integer validation and
+integration cases for creation, deposits, pagination and invalid queries.
+It accepts owner_id in the body and defaults names. Here a required name and
+explicit development header scope creation, listing and all individual reads.
+A mismatched owner or system ID is hidden. Both implementations cap deposits
+at 100000000 minor units and debit settlement while crediting the wallet.
+
+Reference migration 000002_wallets distinguishes wallet and system ownership,
+adds partial uniqueness for owner/currency and system name/currency, indexes
+account and entry ID and seeds EUR, GBP, JPY and USD settlement accounts.
+Rollback retains the systems. Existing owner constraints and indexes here
+support the business operations. Deterministic INR and USD assets initialize
+without migration changes. Additional reference currencies remain unsupported.
+
+The reference /entries uses descending ID and a base64 before token. Here
+/transactions uses posted time and ID with owner-scoped anchor validation.
+Both fetch a lookahead row and default to 20 with a maximum of 100. The local
+contract also supports reference investigation and explicit reversal links.
+Concurrency, rollback and executable HTTP tests extend the reference coverage.

@@ -64,3 +64,10 @@ Keep route patterns static, propagate request contexts and use fixed log message
 Never log raw URLs, bodies, headers, credentials, driver causes or panic values.
 Use the shared error catalog and test unknown commit outcomes separately.
 Run the platform race suite. Simulate outages only on isolated infrastructure.
+
+## Wallet sandbox
+Keep DEV_WALLET_API and SANDBOX_FUNDING off by default. Require literal loopback
+hosts and development or test mode. Never trust X-Dev-Owner-ID as authentication.
+Keep posted queries owner-scoped and writes inside ledger transactions. Never
+replay ambiguous commits. Run make test-wallet and make smoke-wallet on changes
+to this boundary. Keep examples and api/wallet.v1.json synchronized.

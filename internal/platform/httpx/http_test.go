@@ -292,3 +292,15 @@ func TestConcurrentAccess(t *testing.T) {
 		t.Fatal(len(ids))
 	}
 }
+
+func TestMutationDeadline(t *testing.T) {
+	w := httptest.NewRecorder()
+	Deadline(10*time.Millisecond, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		MarkMutation(w)
+		<-r.Context().Done()
+		WriteJSON(w, r, 201, "late")
+	})).ServeHTTP(w, httptest.NewRequest("POST", "/", nil))
+	if w.Code != 500 || !strings.Contains(w.Body.String(), "COMMIT_UNKNOWN") || strings.Contains(w.Body.String(), "late") {
+		t.Fatal(w.Body.String())
+	}
+}

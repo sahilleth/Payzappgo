@@ -7,6 +7,7 @@ package ledgerdb
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -141,8 +142,40 @@ func (q *Queries) History(ctx context.Context, arg HistoryParams) ([]Entry, erro
 	return items, nil
 }
 
+const historyAnchor = `-- name: HistoryAnchor :one
+SELECT t.posted_at FROM entries e
+JOIN transactions t ON t.id=e.transaction_id
+JOIN accounts a ON e.account_id=a.id
+WHERE a.owner_id = $1::uuid AND e.account_id = $2::uuid
+AND e.id = $3::bigint AND t.state='posted'
+`
+
+type HistoryAnchorParams struct {
+	Owner  uuid.UUID
+	Wallet uuid.UUID
+	Anchor int64
+}
+
+func (q *Queries) HistoryAnchor(ctx context.Context, arg HistoryAnchorParams) (*time.Time, error) {
+	row := q.db.QueryRow(ctx, historyAnchor, arg.Owner, arg.Wallet, arg.Anchor)
+	var posted_at *time.Time
+	err := row.Scan(&posted_at)
+	return posted_at, err
+}
+
+const journalSize = `-- name: JournalSize :one
+SELECT count(*) FROM entries WHERE transaction_id=$1
+`
+
+func (q *Queries) JournalSize(ctx context.Context, transactionID uuid.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, journalSize, transactionID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const lines = `-- name: Lines :many
-SELECT id, transaction_id, account_id, currency, direction, amount, created_at FROM entries WHERE transaction_id=$1 ORDER BY id
+SELECT id, transaction_id, account_id, currency, direction, amount, created_at FROM entries WHERE transaction_id=$1 ORDER BY id LIMIT 101
 `
 
 func (q *Queries) Lines(ctx context.Context, transactionID uuid.UUID) ([]Entry, error) {
@@ -162,6 +195,76 @@ func (q *Queries) Lines(ctx context.Context, transactionID uuid.UUID) ([]Entry, 
 			&i.Direction,
 			&i.Amount,
 			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const postedPage = `-- name: PostedPage :many
+SELECT e.id,e.transaction_id,e.direction,e.amount,e.currency,
+       t.reference,t.posted_at,t.reversal_of,
+       (t.description='sandbox-deposit')::boolean AS deposit
+FROM entries e JOIN transactions t ON t.id=e.transaction_id
+JOIN accounts a ON e.account_id=a.id
+WHERE a.owner_id = $1::uuid AND e.account_id = $2::uuid AND t.state='posted'
+AND ($3::text='' OR t.reference = $3)
+AND ($4::bigint=0 OR (t.posted_at,e.id) < ($5::timestamptz,$4))
+ORDER BY t.posted_at DESC,e.id DESC LIMIT $6::int
+`
+
+type PostedPageParams struct {
+	Owner  uuid.UUID
+	Wallet uuid.UUID
+	Ref    string
+	Anchor int64
+	Stamp  time.Time
+	Size   int32
+}
+
+type PostedPageRow struct {
+	ID            int64
+	TransactionID uuid.UUID
+	Direction     EntryDirection
+	Amount        pgtype.Numeric
+	Currency      string
+	Reference     string
+	PostedAt      *time.Time
+	ReversalOf    *uuid.UUID
+	Deposit       bool
+}
+
+func (q *Queries) PostedPage(ctx context.Context, arg PostedPageParams) ([]PostedPageRow, error) {
+	rows, err := q.db.Query(ctx, postedPage,
+		arg.Owner,
+		arg.Wallet,
+		arg.Ref,
+		arg.Anchor,
+		arg.Stamp,
+		arg.Size,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []PostedPageRow{}
+	for rows.Next() {
+		var i PostedPageRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.TransactionID,
+			&i.Direction,
+			&i.Amount,
+			&i.Currency,
+			&i.Reference,
+			&i.PostedAt,
+			&i.ReversalOf,
+			&i.Deposit,
 		); err != nil {
 			return nil, err
 		}

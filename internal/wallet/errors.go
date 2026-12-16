@@ -1,6 +1,7 @@
-package main
+package wallet
 
 import (
+	"context"
 	"errors"
 	"github.com/sahilleth/Payzappgo/internal/ledger"
 	"github.com/sahilleth/Payzappgo/internal/platform/httpx"
@@ -15,6 +16,10 @@ func ledgerError(err error) error {
 	switch {
 	case errors.Is(err, ledger.ErrCommit):
 		kind = httpx.Uncertain
+	case errors.Is(err, errDisabled):
+		kind = httpx.Forbidden
+	case errors.Is(err, context.DeadlineExceeded):
+		kind = httpx.Timeout
 	case errors.Is(err, ledger.ErrAccount), errors.Is(err, ledger.ErrJournal):
 		kind = httpx.Missing
 	case errors.Is(err, ledger.ErrWallet), errors.Is(err, ledger.ErrReference), errors.Is(err, ledger.ErrState), errors.Is(err, ledger.ErrImmutable), errors.Is(err, ledger.ErrReversal), errors.Is(err, ledger.ErrConflict):

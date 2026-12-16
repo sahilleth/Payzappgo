@@ -63,3 +63,10 @@ process at it. Stop and restart only this container, checking readiness
 GET with Expect: 100-continue and a one-byte body. Wait for 100 Continue,
 send SIGTERM, wait for the drain log and finish the body. Expect 503, then
 clean exit. Remove only the temporary container.
+
+## Optional local wallet routes
+Use [WALLET.md](WALLET.md) after make migrate-up. Both switches default off.
+Run make test-wallet with local database settings. Run make smoke-wallet with
+Python 3 and Docker to build and exercise the executable against its own
+temporary PostgreSQL 17 container. The script removes that container on exit.
+Never enable these routes behind a proxy or on a shared host.

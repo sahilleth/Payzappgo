@@ -1,4 +1,4 @@
-//go:build ledger || store
+//go:build ledger || store || wallet
 
 package main
 

@@ -62,6 +62,10 @@ func DecodeJSON(w http.ResponseWriter, r *http.Request, dst any, max int64) erro
 	if len(b) == 0 || b[0] != '{' || !utf8.Valid(b) {
 		return &Error{Invalid, nil}
 	}
+	// Reject duplicate object keys, including escaped and case-equivalent names.
+	if !uniqueKeys(b) {
+		return &Error{Invalid, nil}
+	}
 	d := json.NewDecoder(bytes.NewReader(b))
 	d.DisallowUnknownFields()
 	d.UseNumber()
@@ -72,4 +76,50 @@ func DecodeJSON(w http.ResponseWriter, r *http.Request, dst any, max int64) erro
 		return &Error{Invalid, err}
 	}
 	return nil
+}
+
+// The token pass bounds nesting and uses exact numbers even for discarded values.
+func uniqueKeys(b []byte) bool {
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.UseNumber()
+	var visit func(int) bool
+	visit = func(depth int) bool {
+		if depth > 64 {
+			return false
+		}
+		tok, err := d.Token()
+		if err != nil {
+			return false
+		}
+		switch tok {
+		case json.Delim('{'):
+			seen := map[string]bool{}
+			for d.More() {
+				key, err := d.Token()
+				name, ok := key.(string)
+				if err != nil || !ok {
+					return false
+				}
+				name = strings.ToUpper(name)
+				if seen[name] {
+					return false
+				}
+				seen[name] = true
+				if !visit(depth + 1) {
+					return false
+				}
+			}
+		case json.Delim('['):
+			for d.More() {
+				if !visit(depth + 1) {
+					return false
+				}
+			}
+		default:
+			return true
+		}
+		_, err = d.Token()
+		return err == nil
+	}
+	return visit(0)
 }

@@ -29,7 +29,7 @@ entry direction enum is shared. Database revisions stay internal.
 ## Store contract
 
 Construct ledger.New(pool, retries) with a caller-owned pgxpool. Supply contexts
-with deadlines. The wallet HTTP process still exposes only its existing probes.
+with deadlines. Wallet business routes require explicit local enablement.
 
 - CreateWallet fixes the classification to liability. CreateSystem validates Kind.
   Account, Wallet, Wallets and Balance support ID, owner and currency lookups.
@@ -46,7 +46,7 @@ with deadlines. The wallet HTTP process still exposes only its existing probes.
   Pass zero for the initial cursor, then the last ID for an exclusive upper bound.
   History returns recent posted lines by posting time and entry ID descending.
   Both accept limits of 1 through 100. Complete journals are intentionally
-  unpaginated. Apply size limits before exposing external input.
+  bounded to 100 lines with one overflow detection row.
 
 ## Money
 
@@ -68,7 +68,7 @@ contain no external effects. PostgreSQL serialization failure (40001) and
 deadlock (40P01) retry the whole transaction. The constructor clamps additional
 attempts to 0–8. Full jitter draws from zero up to an exponentially increasing
 window starting at 5 ms and capped at 250 ms. Cancellation stops waiting.
-Single-statement account and draft creation use PostgreSQL autocommit.
+Wallet creation uses explicit commit handling. Standalone draft creation uses autocommit.
 
 Use errors.Is with ledger.Code values. Error text is safe for internal reporting.
 The wrapped driver cause is for controlled diagnostics only.
@@ -99,3 +99,9 @@ suites share the random database harness and exercise the migration cycle.
 A separate repeatable-read pool and an account lock force a real 40001.
 An independent session observes the lock and a pgx tracer counts conflicts.
 The test verifies successful posting only once. See LIMITATIONS.md for gaps.
+
+## Wallet queries
+EnsureFunding inserts deterministic assets with conflict verification by the
+store. JournalSize bounds line additions and reversal work. HistoryAnchor and
+PostedPage select owned posted entries in descending posting time and ID order.
+See WALLET.md for the cursor contract and reference filter.

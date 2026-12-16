@@ -1,6 +1,6 @@
 # Wallet HTTP API
 
-Only GET and HEAD on the two probe paths are supported. HEAD returns no body.
+By default only GET and HEAD on the two probe paths are supported. HEAD returns no body.
 
 | Request | HTTP | JSON | Meaning |
 |---|---|---|---|
@@ -44,4 +44,52 @@ The adapter preserves wrapped causes. A conflict indicates existing state,
 validation identifies invalid inputs and insufficient funds has a separate
 business code. Commit uncertainty takes priority over wrapped causes. It has
 no Retry-After header. Never assume a financial operation failed because of
-a timeout, disconnect or ambiguous commit. No financial route is exposed.
+a timeout, disconnect or ambiguous commit. Financial routes require explicit local enablement.
+
+## Development wallet v1
+
+See [OpenAPI 3.0.3](../api/wallet.v1.json) for machine-readable schemas and
+examples and [WALLET.md](WALLET.md) for local execution and reconciliation.
+The default is probes only. Enable DEV_WALLET_API on loopback in development
+or test. Funding separately requires SANDBOX_FUNDING. One X-Dev-Owner-ID
+header is required per operation. It is a synthetic owner selector without
+authentication. Owner and path IDs are nonzero hyphenated UUIDs.
+
+| Method and path | Input | Success |
+|---|---|---|
+| POST /v1/wallets | Create JSON | 201 Wallet with Location |
+| GET /v1/wallets | No parameters | 200 object with wallets array, up to two Wallets |
+| GET /v1/wallets/{id} | Wallet UUID | 200 Wallet |
+| GET /v1/wallets/{id}/balance | Wallet UUID | 200 Balance |
+| POST /v1/wallets/{id}/deposits | Wallet UUID and Deposit JSON | 201 Transaction |
+| GET /v1/wallets/{id}/transactions | Wallet UUID, optional limit and cursor or reference alone | 200 History |
+
+POST requires application/json. Unknown fields, duplicate keys including
+case or escape variants, trailing documents and malformed JSON return 400.
+No query keys are accepted outside history. History rejects repeated, empty,
+unknown and incompatible parameters with 422. GET needs no body.
+
+- Create has name (1–80 Unicode characters, no control characters or surrounding
+  whitespace) and currency (INR or USD). Owner comes only from the header.
+- Wallet has id, owner_id, name, currency and created_at (RFC 3339).
+- Balance has wallet_id, currency and balance (posted integer minor units).
+- Deposit has amount (integer minor units 1–100000000), currency matching
+  the wallet and reference (1–64 ASCII letters, digits, underscores or hyphens).
+- Transaction has wallet_id, transaction_id, reference, type (deposit, reversal
+  or entry), direction (debit or credit), amount, currency, posted_at (RFC 3339),
+  state (posted) and optional reversal_of UUID.
+- History has transactions (array of wallet lines) and optional next_cursor.
+  Default limit 20, range 1–100. Omitted cursor starts at the newest posting.
+  A reference filter returns matching posted lines or an empty array.
+
+All error responses use the envelope above. Missing, malformed or duplicated
+identity and disabled funding return 403. A disabled API, missing wallet,
+foreign wallet or system ID returns 404. Wrong methods return 405. Duplicate
+wallets and globally duplicate references return 409. Oversized bodies return
+413 and invalid media types 415. Invalid nonzero UUID requirements, names,
+currencies, business amounts and cursors return 422. A JSON type mismatch
+or integer decoding overflow returns 400. Storage errors return 500, database
+unavailability 503 and uncommitted read deadlines 504. An uncertain commit or
+expired mutation before response commitment returns 500 COMMIT_UNKNOWN.
+
+See [the wallet walkthrough](WALLET.md) for local startup and recovery steps.
