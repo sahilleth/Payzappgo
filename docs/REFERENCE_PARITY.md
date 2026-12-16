@@ -1,6 +1,6 @@
 # Reference parity
 
-Episodes 01 and 02 inspected at e72c8be and 28eeb85. Later rows use branch history for inventory only.
+Episodes 01–03 inspected at e72c8be, 28eeb85 and 3a0159f. Later rows use branch history for inventory only.
 Statuses are Implemented, Partial, Pending, Not verified and Not applicable.
 Pending indicates work outside the current implementation. Partial means only
 some features exist. No later episode has undergone full source or runtime review.
@@ -16,11 +16,11 @@ some features exist. No later episode has undergone full source or runtime revie
 | ep02 | Account ownership, UUID journals, directed entries, currency keys | Implemented |
 | ep02 | Journal balancing, append-only history and derived balances | Implemented |
 | ep02 | Versioned up, one-step down and version reporting | Implemented |
-| ep02 | CLI scaffold target migrate-new | Pending |
+| ep02 | CLI scaffold (local migrate-create) | Implemented |
 | ep02 | Separate wallet, auth and transfer databases at Compose initialization | Pending |
 | ep02 | Multi-currency journals balanced per currency | Partial |
 | Local additions | Sealed posting, exact reversals, overdraft guards and isolated SQL suite | Implemented |
-| ep03 | SQL generation and ledger persistence | Partial |
+| ep03 | SQL generation and ledger persistence | Implemented |
 | ep04 | Shared configuration, logging, middleware and errors | Partial |
 | ep05 | Wallet API, deposits and pagination | Pending |
 | ep06 | Concurrent transfers and lock ordering | Pending |
@@ -59,3 +59,19 @@ is accepted and a header fixes one currency. A draft may persist. Posting checks
 balance immediately and seals the journal. Account kind determines normal side.
 See DECISIONS.md for the integer representation and migration rationale.
 No reference branch or data was changed.
+
+## Episode 03 comparison
+
+The 28eeb85 to 3a0159f diff adds sqlc configuration, generated pgx/v5 DBTX
+and WithTx bindings, pool startup, account creation, owner listing, lookup,
+derived balances, newest-first keyset entries and atomic journal posting.
+Its store aliases generated records, wraps driver errors and translates a
+missing account. Tests gated by WALLET_TEST_DATABASE_URL cover funding,
+imbalance rollback and missing accounts.
+
+PayzappGo covers those store operations with separate wallet and system methods.
+It retains lazy connectivity and independent probes instead of the reference's
+startup ping. It also generates a Querier interface, converts exact numeric
+values, seals drafts explicitly, verifies inverse entries, maps typed errors
+and retries confirmed transaction conflicts. Tests require real disposable
+databases. Reference startup pool tuning is not adopted.

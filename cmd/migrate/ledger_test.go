@@ -4,7 +4,6 @@ package main
 
 import (
 	"context"
-	"crypto/rand"
 	"errors"
 	"fmt"
 	"strings"
@@ -12,63 +11,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/sahilleth/Payzappgo/internal/platform/config"
-	"github.com/sahilleth/Payzappgo/internal/platform/postgres"
 )
-
-func isolated(t *testing.T) *pgxpool.Pool {
-	ctx := t.Context()
-	c, err := config.Load()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if c.DB.Host != "127.0.0.1" || (c.Env != "development" && c.Env != "test") {
-		t.Fatal("local sandbox only")
-	}
-	c.DB.Name = "postgres"
-	admin, err := postgres.Open(ctx, c.DB)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(admin.Close)
-	name := fmt.Sprintf("ledger_test_%x", randBytes())
-	if _, err = admin.Exec(ctx, "CREATE DATABASE "+name+" TEMPLATE template0"); err != nil {
-		t.Fatal("cannot create isolated database: check local login and CREATEDB")
-	}
-	t.Cleanup(func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel()
-		if _, err := admin.Exec(ctx, "DROP DATABASE "+name); err != nil {
-			t.Errorf("cleanup failed for %s", name)
-		}
-	})
-	c.DB.Name = name
-	c.DB.MaxConns = 5
-	db, err := postgres.Open(ctx, c.DB)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(db.Close)
-	const path = "file://../../db/migrations"
-	t.Setenv("CONFIRM_DOWN", "")
-	if run(c, "down", path) == nil {
-		t.Fatal("unguarded rollback")
-	}
-	t.Setenv("CONFIRM_DOWN", "drop-"+name)
-	for _, action := range []string{"up", "up", "status", "down", "up"} {
-		t.Log(action)
-		if err := run(c, action, path); err != nil {
-			t.Fatal(err)
-		}
-		var exists bool
-		if err := db.QueryRow(ctx, "SELECT to_regclass('public.entries') IS NOT NULL").Scan(&exists); err != nil || exists != (action != "down") {
-			t.Fatal(action, err)
-		}
-	}
-	return db
-}
-func randBytes() []byte { b := make([]byte, 12); rand.Read(b); return b }
 
 func expectCode(t *testing.T, err error, code string) {
 	t.Helper()

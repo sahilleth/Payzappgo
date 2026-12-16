@@ -17,8 +17,15 @@ import (
 
 func main() {
 	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage: migrate up|down|status")
+		fmt.Fprintln(os.Stderr, "usage: migrate up|down|status|create")
 		os.Exit(2)
+	}
+	if os.Args[1] == "create" {
+		if err := scaffold("db/migrations", os.Getenv("name")); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
 	}
 	c, err := config.Load()
 	if err != nil {

@@ -103,7 +103,7 @@ Posting updates account revisions in UUID order before checking derived balances
 The revisions are concurrency markers with no monetary meaning. Under READ
 COMMITTED the trigger sees earlier committed postings after waiting. Stale
 snapshots at higher isolation can cause serialization failures. Future writers
-must retry whole transactions on 40001 or 40P01 with bounded backoff. No retry
+must retry whole transactions on 40001 or 40P01 with bounded backoff. No public retry
 or business API is provided here.
 
 ## Balances and reconciliation
@@ -146,3 +146,10 @@ rejections, explicit rollback and concurrent posting. Tests require CREATEDB.
 Full-history aggregation can become expensive. Operational reconciliation,
 authorization, idempotent requests, pending holds and settlement remain future
 work. Privileged database administrators can bypass trigger protection.
+
+## Go persistence
+
+Use [the internal store](PERSISTENCE.md) for complete journal writes and
+reversals. Migration 2 retains the original accounting rules and gives
+posting failures stable constraint identifiers. The store retries only
+confirmed serialization and deadlock aborts. It has no public financial routes.

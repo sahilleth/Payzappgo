@@ -1,0 +1,18 @@
+-- name: CreateWallet :one
+INSERT INTO accounts(owner_id,name,currency,kind)
+VALUES (@owner::uuid,@name,@currency,'liability') RETURNING *;
+
+-- name: CreateSystem :one
+INSERT INTO accounts(name,currency,kind) VALUES ($1,$2,$3) RETURNING *;
+
+-- name: Account :one
+SELECT * FROM accounts WHERE id=$1;
+
+-- name: Wallet :one
+SELECT * FROM accounts WHERE owner_id = @owner::uuid AND currency = @currency;
+
+-- name: Wallets :many
+SELECT * FROM accounts WHERE owner_id = @owner::uuid ORDER BY currency,id;
+
+-- name: Balance :one
+SELECT account_id,currency,balance::numeric AS amount FROM account_balances WHERE account_id=$1;

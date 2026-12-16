@@ -17,6 +17,14 @@ enforce posting. See [the ledger ER diagram](LEDGER.md#schema).
 The REST gateway will route authenticated requests. Auth will manage identities
 and JWTs. Wallet will expose ledger operations and add holds. Transfer will coordinate
 sagas. Notification and webhook will consume events for independent deliveries.
-Planned infrastructure includes sqlc, Redis, gRPC/Protobuf, a transactional outbox,
+Planned infrastructure includes Redis, gRPC/Protobuf, a transactional outbox,
 NATS JetStream, OpenTelemetry, Prometheus, Grafana, Jaeger, k6, GitHub Actions,
 Kubernetes and Helm. See REFERENCE_PARITY.md for scope.
+
+## Internal persistence
+
+internal/ledger owns typed domain objects and transaction boundaries. Its store
+accepts the shared pgxpool and uses internal/ledger/ledgerdb queries generated
+by sqlc from db/queries and db/migrations. Database constraints remain authoritative.
+The store is exercised by integration tests independently of wallet HTTP routing.
+See [persistence](PERSISTENCE.md).

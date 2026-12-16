@@ -25,7 +25,7 @@ No production deployment is provided.
 
 From the project root with the trusted local variables exported, run
 `make migrate-up` and `make migrate-status`. The local runner uses 127.0.0.1,
-DB_PORT (15432 by default) and DB_NAME. Version 1 should report dirty=false.
+DB_PORT (15432 by default) and DB_NAME. Version 2 should report dirty=false.
 A repeated up is safe. If dirty, stop writes and inspect schema, backups and
 database diagnostics before repair. Never force the version blindly.
 
@@ -38,3 +38,13 @@ Down removes one migration and destroys its data. Back up first. Only on a
 disposable database, explicitly set DB_NAME to that database and run
 `CONFIRM_DOWN="drop-${DB_NAME:?}" make migrate-down`. The test suite exercises
 the same runner. Development received only the forward migration.
+
+## Persistence changes
+
+Run `make migrate-create name=descriptive_name` to reserve the next six-digit
+version and create empty up/down files. Use a lower-case identifier. Complete
+and review both scripts before running migrations. Exclusive creation prevents
+overwrites. Apply forward migrations with `make migrate-up` and require
+`make migrate-status` to report version=2 dirty=false for Chunk 03.
+Run `make sqlc-generate`, `make sqlc-check` and `make test-store` as described
+in PERSISTENCE.md. The store tests share the isolated ledger harness.

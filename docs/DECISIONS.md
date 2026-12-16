@@ -23,3 +23,15 @@
 - Validate at the explicit posting transition so unfinished drafts can persist.
   Seal entries and verify linked reversals. Write revisions to serialize competing
   operations, accepting extra writes and balance scans to enforce spending limits.
+
+## Persistence
+
+- Use Episode 03's sqlc 1.31.1 and google/uuid 1.6.0. A digest-pinned
+  container generates pgx/v5 bindings directly from the real migrations.
+- Keep pgtype.Numeric behind exact int64 conversion. Explicit mapping removes
+  revision counters and database null wrappers from caller-facing records.
+- Migration 2 adds machine-readable trigger diagnostics because 23514 alone
+  cannot identify insufficient funds, invalid reversals, imbalance or overflow.
+  The original migration stays unchanged. The down script restores its function.
+- Retry only complete transactions aborted by serialization or deadlock.
+  Preserve lazy startup for independent health and readiness probes.

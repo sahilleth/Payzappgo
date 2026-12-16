@@ -20,3 +20,11 @@ this capability to an application role. Posting triggers protect ordinary SQL
 writes. Schema owners and superusers can disable triggers or drop objects.
 Restrict DDL, schema creation and administrative operations before shared use.
 Owner UUIDs identify wallets but provide no authentication or authorization.
+
+## Store boundary
+
+SQL parameters carry data separately from SQL text. Treat journal references
+and descriptions as sensitive. Never serialize raw PostgreSQL diagnostics,
+unwrapped errors or connection configuration. Only expose reviewed domain codes
+in future APIs. An uncertain commit must be reconciled before another attempt.
+The generator container receives only SQL sources and sqlc configuration.

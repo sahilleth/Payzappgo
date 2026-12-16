@@ -48,3 +48,12 @@ current evidence and risk. Never defer a mandatory current check here.
 Describe each existing weakness or architectural compromise, its impact and
 the remediation needed. Include the target chunk when known. If a weakness
 breaks a current acceptance criterion, report it as a blocker.
+
+## Persistence
+Keep docs/PERSISTENCE.md, docs/LEDGER.md and docs/LIMITATIONS.md current.
+Track each limitation's origin, target, severity, status and evidence.
+Leave applied migrations unchanged. Add versioned pairs, regenerate with
+make sqlc-generate and run make sqlc-check. Never edit generated Go by hand.
+Run make test-ledger and make test-store on disposable databases for ledger
+changes. Use transaction-scoped queries only inside retry callbacks. Keep
+external effects out of retries and never replay an uncertain commit.

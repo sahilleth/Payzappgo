@@ -6,7 +6,7 @@ Episode topics are provisional planning labels. Each chunk requires its own user
 |---|---|---|
 | 01 | Wallet process, HTTP probes and PostgreSQL | Complete |
 | 02 | Double-entry ledger and migrations | Complete |
-| 03 | SQL generation and ledger persistence | Pending |
+| 03 | SQL generation and ledger persistence | Complete |
 | 04 | Shared configuration, logging, middleware and errors | Pending |
 | 05 | Wallet API, deposits and pagination | Pending |
 | 06 | Concurrent transfers and lock ordering | Pending |
@@ -87,3 +87,15 @@ None.
 - Posting scans account history and updates revision counters. Long histories
   and busy accounts may increase latency and write contention. Profile both
   costs in Chunk 22 and address measured bottlenecks while preserving atomicity.
+
+## Chunk 03 verification, 2026-12-16
+
+Completed sqlc generation, exact mapping, store operations and bounded retries.
+Go tidy, verify, fmt, vet, build, uncached tests and race tests passed. make check,
+sqlc-generate, two sqlc-check runs, test-integration, test-ledger, race-enabled
+test-store, Compose validation and migration checks passed. The separate lock
+observer confirmed one real 40001 and successful whole-transaction replay.
+Development advanced from clean version 1 to clean version 2 with zero ledger
+records. Both probes returned 200 after waiting for startup. SIGTERM exited cleanly.
+See [limitations](LIMITATIONS.md) for the current four-category register.
+Await Chunk 04 instructions.

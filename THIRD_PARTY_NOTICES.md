@@ -9,3 +9,6 @@ Go dependencies retain their respective licenses. See go.mod and go.sum for the 
 The ledger migrations adapt the accounts, transactions, entries and balance
 view design from payments Episode 02 (28eeb85e7088e3e2a835e8516818628e9267f2e1),
 under the same MIT notice above.
+
+The sqlc configuration, query layout and store design draw on payments Episode
+03 (3a0159fbf708606025d90271500e25a527e1f265) under the same MIT notice.

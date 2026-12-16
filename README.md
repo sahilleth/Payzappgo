@@ -44,3 +44,12 @@ See [architecture](docs/ARCHITECTURE.md), [deployment](docs/DEPLOYMENT.md),
 [API](docs/API.md), [security](docs/SECURITY.md) and [progress](docs/PROGRESS.md).
 Adapted from [payments](https://www.fiston.dev/code/payments.git) under MIT.
 See [attribution](THIRD_PARTY_NOTICES.md) and [parity](docs/REFERENCE_PARITY.md).
+
+## Ledger persistence
+
+The internal Go store supports accounts, drafts, atomic posting, balances,
+history and reversals. See [persistence](docs/PERSISTENCE.md) and the
+[limitations register](docs/LIMITATIONS.md). With Docker and the exported
+local environment, run `make sqlc-generate`, `make sqlc-check` and
+`make test-store`. Generated Go is included for ordinary builds. The store
+suite uses disposable PostgreSQL databases and enables race detection.
