@@ -1,0 +1,10 @@
+BEGIN;
+SET LOCAL search_path = public;
+DROP VIEW account_balances;
+DROP TABLE entries;
+DROP TABLE transactions;
+DROP TABLE accounts;
+DROP FUNCTION validate_posting(),guard_journal(),register_entry(),guard_account(),forbid_changes();
+DROP DOMAIN minor_amount,currency_code;
+DROP TYPE entry_direction;
+COMMIT;

@@ -23,3 +23,28 @@ branches, run generators there or edit it. Preserve licenses and attribution.
   Maintain README and docs/{ARCHITECTURE,PROGRESS,DECISIONS,API,REFERENCE_PARITY,SECURITY,DEPLOYMENT}.md.
   Report actual commands, outcomes, blockers, limitations, parity and suggested commit.
   Never silently skip requirements or invent results. Stop before the next chunk.
+
+## Engineering completion reports
+
+Preserve the requested report structure and use these four separate headings
+for remaining limitations in every chunk. Write "None" under empty headings.
+
+### Current Chunk Blockers
+List incomplete mandatory deliverables and failed or unverified mandatory
+checks that prevent approval. Identify the affected criterion, evidence and
+action needed to resolve each blocker. Keep the chunk incomplete while any remain.
+
+### Deferred Roadmap Features
+List intentionally scheduled future functionality with its chunk number for
+each feature. Use docs/PROGRESS.md and the latest user instructions. Identify
+provisional assignments explicitly.
+
+### Deferred Verification
+For each advanced test outside current acceptance criteria, give the target
+chunk number, what remains unverified and why waiting is acceptable given
+current evidence and risk. Never defer a mandatory current check here.
+
+### Known Technical Debt
+Describe each existing weakness or architectural compromise, its impact and
+the remediation needed. Include the target chunk when known. If a weakness
+breaks a current acceptance criterion, report it as a blocker.

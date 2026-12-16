@@ -10,3 +10,16 @@
   an existing listener on 5432. Leave Redis and NATS for their authorized chunks.
 - Generate a per-installation password and require it at startup. Loopback defaults
   keep local services private to the host.
+
+## Ledger
+
+- Pin golang-migrate v4.20.1 to match reference main. A small Go command passes
+  pgx configuration in memory, avoiding a global CLI and passwords in arguments.
+  Keep the current database and volume. Separate databases for future services
+  can be provisioned when needed.
+- Model wallets as owner-linked liabilities. A posted-only view avoids cache
+  drift. Exact integral numeric values bounded to the positive bigint range
+  reject fractions before coercion. Single-currency journals exclude FX.
+- Validate at the explicit posting transition so unfinished drafts can persist.
+  Seal entries and verify linked reversals. Write revisions to serialize competing
+  operations, accepting extra writes and balance scans to enforce spending limits.

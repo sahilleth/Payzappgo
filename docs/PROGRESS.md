@@ -5,7 +5,7 @@ Episode topics are provisional planning labels. Each chunk requires its own user
 | Chunk | Topic | State |
 |---|---|---|
 | 01 | Wallet process, HTTP probes and PostgreSQL | Complete |
-| 02 | Double-entry ledger and migrations | Pending |
+| 02 | Double-entry ledger and migrations | Complete |
 | 03 | SQL generation and ledger persistence | Pending |
 | 04 | Shared configuration, logging, middleware and errors | Pending |
 | 05 | Wallet API, deposits and pagination | Pending |
@@ -38,3 +38,52 @@ The tagged PostgreSQL integration test passed. The wallet returned health 200
 during the outage and readiness 200 → 503 → 200 across stop and restart.
 SIGTERM drained and exited cleanly. PostgreSQL was left healthy.
 Redis and NATS intentionally deferred. Await explicit Chunk 02 instructions.
+
+## Chunk 02 verification, 2026-12-16
+
+PostgreSQL 17.12, version 1 clean. Forward migration applied to development
+with empty ledger tables. Disposable databases passed repeated up, status,
+guarded rollback, reapplication, synthetic funding, movement and reversal,
+rejected writes, overflow, USD normal sides and three lock contention cases.
+Go tidy, verify, fmt, vet, build, unit and race checks passed. make check,
+test-integration, test-ledger, race-enabled ledger tests and Compose config
+passed. Wallet health and readiness returned 200 and SIGTERM exited cleanly.
+Await Chunk 03 instructions.
+
+## Chunk 02 remaining limitations
+
+Future chunk assignments below are provisional.
+
+### Current Chunk Blockers
+
+None.
+
+### Deferred Roadmap Features
+
+| Chunk | Feature |
+|---|---|
+| 03 | sqlc-generated ledger persistence |
+| 05 | Wallet business endpoints and deposits |
+| 07 | Request idempotency |
+| 08 | Authentication |
+| 10 | Gateway authorization and wallet ownership checks |
+| 12 | Holds and pending transfer settlement |
+| 18 | FX and multi-currency accounting |
+| 20 | Automated reconciliation |
+
+### Deferred Verification
+
+| Chunk | Unverified test | Why deferral is acceptable |
+|---|---|---|
+| 06 | Contention at stronger isolation levels | Default-isolation lock contention passed. Exercise serialization failures with the transfer retry logic. |
+| 15 | Sustained concurrent spending under load | Direct SQL races covered competing spends and both entry/posting orders. Sustained workload tests need the later business endpoints. |
+| 22 | Production-scale posting and balance benchmarks | The sandbox has no throughput claim. Representative workload and profiling data will support performance decisions. |
+
+### Known Technical Debt
+
+- The local database uses a privileged bootstrap role capable of bypassing
+  triggers. Separate runtime, migration and test privileges before shared use
+  (Chunk 21).
+- Posting scans account history and updates revision counters. Long histories
+  and busy accounts may increase latency and write contention. Profile both
+  costs in Chunk 22 and address measured bottlenecks while preserving atomicity.

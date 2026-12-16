@@ -20,3 +20,21 @@ on first boot. Changing .env does not rotate credentials in an existing volume.
    messages. Use `make infra-down` when finished. The named volume persists.
 
 No production deployment is provided.
+
+## Schema administration
+
+From the project root with the trusted local variables exported, run
+`make migrate-up` and `make migrate-status`. The local runner uses 127.0.0.1,
+DB_PORT (15432 by default) and DB_NAME. Version 1 should report dirty=false.
+A repeated up is safe. If dirty, stop writes and inspect schema, backups and
+database diagnostics before repair. Never force the version blindly.
+
+Use `make test-ledger` with a local role able to connect to postgres and create
+databases. It creates a random ledger_test_ database from template0 and drops
+only that database after closing its pools. An interrupted process may leave a
+test database behind. Verify ownership before any cleanup.
+
+Down removes one migration and destroys its data. Back up first. Only on a
+disposable database, explicitly set DB_NAME to that database and run
+`CONFIRM_DOWN="drop-${DB_NAME:?}" make migrate-down`. The test suite exercises
+the same runner. Development received only the forward migration.

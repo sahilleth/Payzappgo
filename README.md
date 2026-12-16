@@ -2,7 +2,8 @@
 
 A distributed payments engineering sandbox. **Never use real money, real customer
 data or production credentials.** The foundation runs a wallet HTTP process and
-PostgreSQL. Only liveness and readiness are implemented. No funds can move.
+PostgreSQL with a [double-entry ledger](docs/LEDGER.md). HTTP exposes only
+liveness and readiness. The accounting demonstration runs in an isolated database.
 
 ## Run locally
 
@@ -17,6 +18,8 @@ set -a
 set +a
 go mod download
 make infra-up
+make migrate-up
+make migrate-status
 make run-wallet
 ```
 
@@ -30,6 +33,7 @@ curl -i http://127.0.0.1:8081/readyz
 make check
 # After exporting .env in this terminal
 make test-integration
+make test-ledger
 ```
 
 Use Ctrl-C to stop the wallet and `make infra-down` to remove containers while

@@ -8,11 +8,14 @@ The pool connects on demand, allowing startup and recovery during database outag
 SIGINT and SIGTERM stop new requests, drain active handlers and close the pool.
 
 cmd/wallet owns lifecycle and routing. internal/platform holds shared configuration,
-logging and PostgreSQL connection code. There is no business schema.
+logging and PostgreSQL connection code. The wallet owns accounts, transactions, entries
+and the account_balances view in the configured PostgreSQL database.
+cmd/migrate applies db/migrations independently of HTTP startup. SQL triggers
+enforce posting. See [the ledger ER diagram](LEDGER.md#schema).
 
 ## Planned
 The REST gateway will route authenticated requests. Auth will manage identities
-and JWTs. Wallet will own the double-entry ledger and holds. Transfer will coordinate
+and JWTs. Wallet will expose ledger operations and add holds. Transfer will coordinate
 sagas. Notification and webhook will consume events for independent deliveries.
 Planned infrastructure includes sqlc, Redis, gRPC/Protobuf, a transactional outbox,
 NATS JetStream, OpenTelemetry, Prometheus, Grafana, Jaeger, k6, GitHub Actions,

@@ -5,3 +5,7 @@ The wallet server lifecycle, health response and Compose layout adapt
 (e72c8bea942d6387911f57f80ae25ebcbbe52c49). Copyright (c) 2026 dev-marker.
 The original MIT notice and full terms from main (132125d) appear in [LICENSE](LICENSE).
 Go dependencies retain their respective licenses. See go.mod and go.sum for the module inventory.
+
+The ledger migrations adapt the accounts, transactions, entries and balance
+view design from payments Episode 02 (28eeb85e7088e3e2a835e8516818628e9267f2e1),
+under the same MIT notice above.

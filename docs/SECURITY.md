@@ -10,3 +10,13 @@ configuration, connection strings or raw driver errors.
 Compose initializes a privileged bootstrap role. This is a local sandbox limitation.
 Use separate restricted runtime roles, managed secrets, transport security and
 authenticated endpoints before any nonlocal use. No payment APIs exist.
+
+## Ledger controls
+
+Migration commands accept local development or test settings and pass credentials
+in memory. Rollback requires database-specific confirmation. The test harness
+needs CREATEDB and must run only against a dedicated local sandbox. Never grant
+this capability to an application role. Posting triggers protect ordinary SQL
+writes. Schema owners and superusers can disable triggers or drop objects.
+Restrict DDL, schema creation and administrative operations before shared use.
+Owner UUIDs identify wallets but provide no authentication or authorization.

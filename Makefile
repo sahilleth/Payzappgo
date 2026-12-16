@@ -1,6 +1,7 @@
 .PHONY: help fmt vet build test test-race test-integration run-wallet infra-up infra-down infra-logs check
 help:
 	@echo 'Go: fmt vet build test test-race check'
+	@echo "Ledger: migrate-up migrate-status migrate-down (requires CONFIRM_DOWN) test-ledger"
 	@echo 'Local: infra-up infra-logs infra-down run-wallet test-integration (export DB_PASSWORD first)'
 fmt:
 	go fmt ./...
@@ -23,3 +24,9 @@ infra-down:
 infra-logs:
 	docker compose logs -f postgres
 check: vet build test test-race
+
+.PHONY: migrate-up migrate-down migrate-status test-ledger
+migrate-up migrate-down migrate-status:
+	go run ./cmd/migrate $(@:migrate-%=%)
+test-ledger:
+	go test -tags=ledger -count=1 -v -timeout=90s ./cmd/migrate
