@@ -57,6 +57,7 @@ authentication. Owner and path IDs are nonzero hyphenated UUIDs.
 
 | Method and path | Input | Success |
 |---|---|---|
+| POST /v1/transfers | Transfer JSON | 201 Transfer receipt |
 | POST /v1/wallets | Create JSON | 201 Wallet with Location |
 | GET /v1/wallets | No parameters | 200 object with wallets array, up to two Wallets |
 | GET /v1/wallets/{id} | Wallet UUID | 200 Wallet |
@@ -75,7 +76,7 @@ unknown and incompatible parameters with 422. GET needs no body.
 - Balance has wallet_id, currency and balance (posted integer minor units).
 - Deposit has amount (integer minor units 1–100000000), currency matching
   the wallet and reference (1–64 ASCII letters, digits, underscores or hyphens).
-- Transaction has wallet_id, transaction_id, reference, type (deposit, reversal
+- Transaction has wallet_id, transaction_id, reference, type (deposit, transfer, reversal
   or entry), direction (debit or credit), amount, currency, posted_at (RFC 3339),
   state (posted) and optional reversal_of UUID.
 - History has transactions (array of wallet lines) and optional next_cursor.
@@ -93,3 +94,20 @@ unavailability 503 and uncommitted read deadlines 504. An uncertain commit or
 expired mutation before response commitment returns 500 COMMIT_UNKNOWN.
 
 See [the wallet walkthrough](WALLET.md) for local startup and recovery steps.
+
+## POST /v1/transfers
+Requires the same owner header and strict JSON as wallet creation. Send distinct
+nonzero source_wallet_id and destination_wallet_id UUIDs, amount (1 through
+MAX_TRANSFER_MINOR, default and cap 100000000), currency (INR or USD matching
+both wallets) and reference using the global deposit format. Success returns
+201 with the five fields plus transfer_id UUID and status posted. See
+[examples](TRANSFERS.md) and [OpenAPI](../api/wallet.v1.json).
+
+Missing identity returns 403. Foreign source, system accounts or missing
+wallets return 404. Duplicate references and exhausted retries return 409.
+Insufficient balance returns 422 INSUFFICIENT_FUNDS. Self-transfer, overflow
+of the recipient balance and currency mismatch return 422 VALIDATION_FAILED.
+The common transport errors above apply. Investigate 500 COMMIT_UNKNOWN
+through GET /v1/wallets/{id}/transactions?reference=REF using either owned
+wallet. Expect type transfer and transaction_id equal to transfer_id.
+No counterparty identity is included. Never automatically retry.

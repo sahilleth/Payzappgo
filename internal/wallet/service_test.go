@@ -77,3 +77,37 @@ func TestHTTPValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestTransferValidation(t *testing.T) {
+	svc := NewWithLimit(nil, false, 50)
+	owner := uuid.New()
+	good := TransferRequest{uuid.NewString(), uuid.NewString(), 50, ledger.USD, "ok"}
+	for _, change := range []func(*TransferRequest){
+		func(r *TransferRequest) { r.Source = "bad" }, func(r *TransferRequest) { r.Destination = uuid.Nil.String() },
+		func(r *TransferRequest) { r.Source = r.Destination }, func(r *TransferRequest) { r.Currency = "EUR" },
+		func(r *TransferRequest) { r.Reference = "bad ref" }, func(r *TransferRequest) { r.Amount = 51 },
+		func(r *TransferRequest) { r.Amount = 0 }, func(r *TransferRequest) { r.Amount = math.MinInt64 }, func(r *TransferRequest) { r.Amount = math.MaxInt64 },
+	} {
+		r := good
+		change(&r)
+		if _, err := svc.Transfer(t.Context(), owner, r); err != ledger.ErrInvalid {
+			t.Fatal(err)
+		}
+	}
+	h := Handler(svc, 1024)
+	for _, body := range []string{`{"amount":0.5}`, `{"amount":9223372036854775808}`, `{"amount":1,"AMOUNT":2}`, `{"source_wallet_id":"x","source_wallet_id":"y"}`, `{}{}`, `{"unknown":1}`, "{}"} {
+		r := httptest.NewRequest("POST", "/v1/transfers", strings.NewReader(body))
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set(OwnerHeader, owner.String())
+		want := 400
+		if body == "{}" {
+			r.Header.Add(OwnerHeader, owner.String())
+			want = 403
+		}
+		res := httptest.NewRecorder()
+		h.ServeHTTP(res, r)
+		if res.Code != want {
+			t.Fatal(body, res.Code)
+		}
+	}
+}

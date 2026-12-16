@@ -80,3 +80,14 @@ func TestSandboxBoundary(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+func TestTransferLimit(t *testing.T) {
+	for _, v := range []string{"0", "100000001", "-1", "x"} {
+		if _, err := from(map[string]string{"MAX_TRANSFER_MINOR": v}); err == nil {
+			t.Fatal(v)
+		}
+	}
+	if c, e := from(map[string]string{"MAX_TRANSFER_MINOR": "42"}); e != nil || c.MaxTransfer != 42 {
+		t.Fatal(e)
+	}
+}

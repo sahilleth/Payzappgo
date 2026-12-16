@@ -33,15 +33,15 @@ func (s *Store) EnsureFunding(ctx context.Context, ids map[Currency]uuid.UUID) e
 }
 
 type Posting struct {
-	ID         int64
-	JournalID  uuid.UUID
-	Reference  string
-	Direction  Direction
-	Amount     Amount
-	Currency   Currency
-	PostedAt   time.Time
-	ReversalOf *uuid.UUID
-	Deposit    bool
+	ID                int64
+	JournalID         uuid.UUID
+	Reference         string
+	Direction         Direction
+	Amount            Amount
+	Currency          Currency
+	PostedAt          time.Time
+	ReversalOf        *uuid.UUID
+	Deposit, Transfer bool
 }
 
 // Posted returns up to limit+1 lines for lookahead, never the opposite account.
@@ -71,7 +71,7 @@ func (s *Store) Posted(ctx context.Context, owner, wallet uuid.UUID, ref string,
 		if err != nil || n <= 0 || r.PostedAt == nil {
 			return nil, ErrStorage
 		}
-		out[i] = Posting{r.ID, r.TransactionID, r.Reference, r.Direction, n, Currency(r.Currency), *r.PostedAt, r.ReversalOf, r.Deposit}
+		out[i] = Posting{r.ID, r.TransactionID, r.Reference, r.Direction, n, Currency(r.Currency), *r.PostedAt, r.ReversalOf, r.Deposit, r.IsTransfer}
 	}
 	return out, nil
 }

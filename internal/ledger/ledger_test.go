@@ -87,7 +87,7 @@ func TestMapping(t *testing.T) {
 	}
 }
 func TestRetry(t *testing.T) {
-	for _, e := range []error{ErrConflict, ErrFunds, ErrInvalid, ErrCommit, ErrUnavailable} {
+	for _, e := range []error{ErrConflict, ErrFunds, ErrInvalid, ErrReference, ErrCommit, ErrUnavailable} {
 		n := 0
 		err := retry(t.Context(), 2, func(_ context.Context, i int) error {
 			if i != n-1 {
@@ -109,5 +109,12 @@ func TestRetry(t *testing.T) {
 	err := retry(ctx, 4, func(context.Context, int) error { cancel(); return nil }, func() error { count++; return ErrConflict })
 	if err != context.Canceled || count != 1 {
 		t.Fatal(err, count)
+	}
+}
+
+func TestTransferLockOrder(t *testing.T) {
+	a, b := uuid.UUID{1, 255}, uuid.UUID{2}
+	if lockOrder(a, b) != lockOrder(b, a) || lockOrder(b, a)[0] != a {
+		t.Fatal("UUID order")
 	}
 }

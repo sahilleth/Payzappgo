@@ -209,7 +209,8 @@ func (q *Queries) Lines(ctx context.Context, transactionID uuid.UUID) ([]Entry, 
 const postedPage = `-- name: PostedPage :many
 SELECT e.id,e.transaction_id,e.direction,e.amount,e.currency,
        t.reference,t.posted_at,t.reversal_of,
-       (t.description='sandbox-deposit')::boolean AS deposit
+       (t.description='sandbox-deposit')::boolean AS deposit,
+       (t.description='wallet-transfer')::boolean AS is_transfer
 FROM entries e JOIN transactions t ON t.id=e.transaction_id
 JOIN accounts a ON e.account_id=a.id
 WHERE a.owner_id = $1::uuid AND e.account_id = $2::uuid AND t.state='posted'
@@ -237,6 +238,7 @@ type PostedPageRow struct {
 	PostedAt      *time.Time
 	ReversalOf    *uuid.UUID
 	Deposit       bool
+	IsTransfer    bool
 }
 
 func (q *Queries) PostedPage(ctx context.Context, arg PostedPageParams) ([]PostedPageRow, error) {
@@ -265,6 +267,7 @@ func (q *Queries) PostedPage(ctx context.Context, arg PostedPageParams) ([]Poste
 			&i.PostedAt,
 			&i.ReversalOf,
 			&i.Deposit,
+			&i.IsTransfer,
 		); err != nil {
 			return nil, err
 		}

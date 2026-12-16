@@ -21,3 +21,7 @@ SELECT account_id,currency,balance::numeric AS amount FROM account_balances WHER
 INSERT INTO accounts(id,name,kind,currency)
 VALUES (@id,'sandbox-settlement','asset',@currency)
 ON CONFLICT (id) DO NOTHING;
+
+-- name: LockWallet :one
+-- Match the posting trigger's revision update lock mode, compatible with FK key shares.
+SELECT * FROM accounts WHERE id=$1 FOR NO KEY UPDATE;

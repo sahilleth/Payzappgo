@@ -54,7 +54,10 @@ func (s *Store) Wallets(ctx context.Context, owner uuid.UUID) ([]Account, error)
 	return out, nil
 }
 func (s *Store) Balance(ctx context.Context, id uuid.UUID) (Balance, error) {
-	b, err := db.New(s.pool).Balance(ctx, id)
+	return balance(ctx, db.New(s.pool), id)
+}
+func balance(ctx context.Context, q *db.Queries, id uuid.UUID) (Balance, error) {
+	b, err := q.Balance(ctx, id)
 	if err != nil {
 		return Balance{}, mapped(err, ErrAccount)
 	}
@@ -180,17 +183,20 @@ func (s *Store) Execute(ctx context.Context, h Header, lines []Line) (Journal, e
 		return Journal{}, ErrInvalid
 	}
 	return transact(ctx, s, func(q *db.Queries) (Journal, error) {
-		j, err := draft(ctx, q, h)
-		if err != nil {
+		return execute(ctx, q, h, lines)
+	})
+}
+func execute(ctx context.Context, q *db.Queries, h Header, lines []Line) (Journal, error) {
+	j, err := draft(ctx, q, h)
+	if err != nil {
+		return Journal{}, err
+	}
+	for _, l := range lines {
+		if err = add(ctx, q, j, l); err != nil {
 			return Journal{}, err
 		}
-		for _, l := range lines {
-			if err = add(ctx, q, j, l); err != nil {
-				return Journal{}, err
-			}
-		}
-		return post(ctx, q, j.ID)
-	})
+	}
+	return post(ctx, q, j.ID)
 }
 func (s *Store) Reverse(ctx context.Context, id uuid.UUID, ref string) (Journal, error) {
 	if strings.TrimSpace(ref) == "" {

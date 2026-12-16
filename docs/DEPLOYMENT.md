@@ -70,3 +70,11 @@ Run make test-wallet with local database settings. Run make smoke-wallet with
 Python 3 and Docker to build and exercise the executable against its own
 temporary PostgreSQL 17 container. The script removes that container on exit.
 Never enable these routes behind a proxy or on a shared host.
+
+## Transfer checks
+Follow [TRANSFERS.md](TRANSFERS.md) for setup. MAX_TRANSFER_MINOR defaults
+to 100000000 and may be lowered to 1. Use make test-transfer and make
+test-transfer-concurrency with exported local credentials. make smoke-transfer
+builds a race-enabled wallet executable and uses its own temporary PostgreSQL
+container. Rebuild normally with go build -o bin/wallet ./cmd/wallet for
+local use after the race run.

@@ -9,7 +9,7 @@ Episode topics are provisional planning labels. Each chunk requires its own user
 | 03 | SQL generation and ledger persistence | Complete |
 | 04 | Shared configuration, logging, middleware and errors | Complete |
 | 05 | Wallet API, deposits and pagination | Complete |
-| 06 | Concurrent transfers and lock ordering | Pending |
+| 06 | Concurrent transfers and lock ordering | Complete |
 | 07 | Idempotency and Redis | Pending |
 | 08 | Authentication and token rotation | Pending |
 | 09 | Wallet gRPC and contracts | Pending |
@@ -75,7 +75,7 @@ None.
 
 | Chunk | Unverified test | Why deferral is acceptable |
 |---|---|---|
-| 06 | Contention at stronger isolation levels | Default-isolation lock contention passed. Exercise serialization failures with the transfer retry logic. |
+| 06 | Contention at stronger isolation levels | Resolved in Chunk 06. TestTransferConcurrentSerialization forced 40001 and verified one posting. |
 | 15 | Sustained concurrent spending under load | Direct SQL races covered competing spends and both entry/posting orders. Sustained workload tests need the later business endpoints. |
 | 22 | Production-scale posting and balance benchmarks | The sandbox has no throughput claim. Representative workload and profiling data will support performance decisions. |
 
@@ -124,3 +124,12 @@ The isolated executable run produced balanced INR journals of 10000 and 250
 and a posted balance of 10250. Readiness recovered after a database restart.
 Development stayed at clean migration 2 with zero accounts, journals and
 entries. The Episode 05 branch revision discrepancy is in REFERENCE_PARITY.md.
+
+## Chunk 06 verification
+
+Verified ep06 at 99d60ba. Go checks, sqlc verification, PostgreSQL regression
+suites, race-enabled transfer tests, both compiled HTTP smoke targets and
+OpenAPI validation passed. Each 100-call run posted 50 transfers with 50
+funds rejections. Real 40P01 and 40001 aborts recovered with fresh attempts.
+See [TRANSFERS.md](TRANSFERS.md) for scenarios A–H. Migration 2 remained
+clean and development retained zero accounts, transactions and entries.

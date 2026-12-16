@@ -19,3 +19,7 @@ The shared HTTP and logging conventions draw on payments Episode 04
 The wallet service, synthetic funding and pagination design draw on payments
 Episode 05 (b0b2c7f9b5e41fc4c69933c7e3b009222341c6c3) under the same MIT
 notice. Copyright (c) 2026 dev-marker.
+
+The wallet transfer, ordered locking and concurrent spending test designs
+draw on payments Episode 06 (99d60ba450aac43adee32e1a67c8b8cbf902c1b7)
+under the same MIT notice. Copyright (c) 2026 dev-marker.

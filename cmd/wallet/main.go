@@ -47,7 +47,7 @@ func run() error {
 	if !c.WalletAPI {
 		return httpx.Run(ctx, c, logger, probes)
 	}
-	svc := wallet.New(ledger.New(pool, 3), c.Funding)
+	svc := wallet.NewWithLimit(ledger.New(pool, 3), c.Funding, ledger.Amount(c.MaxTransfer))
 	initCtx, cancel := context.WithTimeout(ctx, c.DB.Timeout)
 	if err := svc.Initialize(initCtx); err != nil {
 		logger.Warn("sandbox initialization deferred")

@@ -33,7 +33,8 @@ AND e.id = @anchor::bigint AND t.state='posted';
 -- name: PostedPage :many
 SELECT e.id,e.transaction_id,e.direction,e.amount,e.currency,
        t.reference,t.posted_at,t.reversal_of,
-       (t.description='sandbox-deposit')::boolean AS deposit
+       (t.description='sandbox-deposit')::boolean AS deposit,
+       (t.description='wallet-transfer')::boolean AS is_transfer
 FROM entries e JOIN transactions t ON t.id=e.transaction_id
 JOIN accounts a ON e.account_id=a.id
 WHERE a.owner_id = @owner::uuid AND e.account_id = @wallet::uuid AND t.state='posted'

@@ -147,3 +147,9 @@ executable. The disposable tests cover eight-way contention, an injected
 posting failure, exact maximum funding, reversal visibility and 99 lines with
 one posting timestamp. The smoke run independently checked two debit/credit
 pairs of 10000 and 250 paise and a final balance of 10250.
+
+## Transfers
+DEV_WALLET_API also enables POST /v1/transfers independently of deposits.
+See [TRANSFERS.md](TRANSFERS.md) for limits, identities and examples.
+Both wallets see type transfer with a shared transaction_id and posting time.
+Use the existing reference filter on the owned wallet to investigate an outcome.

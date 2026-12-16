@@ -28,6 +28,8 @@ type Querier interface {
 	JournalSize(ctx context.Context, transactionID uuid.UUID) (int64, error)
 	Lines(ctx context.Context, transactionID uuid.UUID) ([]Entry, error)
 	LockJournal(ctx context.Context, id uuid.UUID) (Transaction, error)
+	// Match the posting trigger's revision update lock mode, compatible with FK key shares.
+	LockWallet(ctx context.Context, id uuid.UUID) (Account, error)
 	Post(ctx context.Context, id uuid.UUID) (Transaction, error)
 	PostedPage(ctx context.Context, arg PostedPageParams) ([]PostedPageRow, error)
 	Reversal(ctx context.Context, arg ReversalParams) (Transaction, error)

@@ -79,6 +79,7 @@ func Handler(s *Service, max int64) http.Handler {
 			httpx.WriteJSON(w, r, status, result)
 		})
 	}
+	register("/v1/transfers", nil, h.transfer)
 	register("/v1/wallets", h.list, h.create)
 	register("/v1/wallets/{id}", h.get, nil)
 	register("/v1/wallets/{id}/balance", h.balance, nil)

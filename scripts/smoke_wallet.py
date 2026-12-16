@@ -1,5 +1,8 @@
 """Run compiled binaries only against a disposable PostgreSQL 17 container."""
 import http.client
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 import json
 import os
 import secrets
@@ -45,7 +48,7 @@ def wallet(env):
     with tempfile.TemporaryFile(mode="w+") as logs:
         proc = subprocess.Popen(["./bin/wallet"], env=env, stdout=logs, stderr=logs)
         try:
-            wait_until(lambda: call("/healthz", quiet=True)[0] == 200)
+            wait_until(lambda: call("/healthz", quiet=True, target=env["HTTP_PORT"])[0] == 200)
             assert proc.poll() is None
             yield
         finally:
@@ -65,12 +68,12 @@ def wallet(env):
             print("SIGTERM, log correlation and redaction passed")
 
 
-def call(path, body=None, owner=OWNER, quiet=False, expect=None):
+def call(path, body=None, owner=OWNER, quiet=False, expect=None, target=None):
     method = "GET" if body is None else "POST"
     headers = {"Content-Type": "application/json", "X-Request-ID": "probe-smoke"}
     if owner:
         headers["X-Dev-Owner-ID"] = owner
-    conn = http.client.HTTPConnection("127.0.0.1", int(HTTP_PORT), timeout=5)
+    conn = http.client.HTTPConnection("127.0.0.1", int(target or HTTP_PORT), timeout=5)
     try:
         conn.request(method, path, body if isinstance(body, str) or body is None else json.dumps(body), headers)
         response = conn.getresponse()
@@ -100,10 +103,13 @@ def smoke(cid, env):
     base = "/v1/wallets"
     with wallet(dict(env, DEV_WALLET_API="false", SANDBOX_FUNDING="false")):
         call(base, expect=404)
+        call("/v1/transfers", {}, expect=404)
     bad = subprocess.run(["./bin/wallet"], env=dict(env, APP_ENV="production", DB_SSLMODE="verify-full"),
                          capture_output=True, timeout=5)
     assert bad.returncode != 0 and b"DEV_WALLET_API" in bad.stderr
     print("production startup refused")
+    if "--transfer" in sys.argv:
+        return transfers(env, sql)
     with wallet(env):
         call("/healthz", expect=200)
         call("/readyz", expect=200)
@@ -161,6 +167,66 @@ def smoke(cid, env):
         assert call(path + "/balance", expect=200)[1]["balance"] == 10250
     with wallet(dict(env, SANDBOX_FUNDING="false")):
         call(dep, request, expect=403)
+
+
+def transfers(env, sql):
+    base = "/v1/wallets"
+    route = "/v1/transfers"
+    other = str(uuid.uuid4())
+    with wallet(env):
+        def create(owner):
+            return call(base, {"name": "test", "currency": "INR"}, owner, expect=201)[1]["id"]
+
+        a, b = create(OWNER), create(other)
+        sender, recipient = base + "/" + a, base + "/" + b
+        call(sender + "/deposits", dict(amount=110000, currency="INR", reference="seed"), expect=201)
+
+        def balances():
+            return (call(sender + "/balance", expect=200)[1]["balance"],
+                    call(recipient + "/balance", owner=other, expect=200)[1]["balance"])
+
+        assert balances() == (110000, 0)
+        req = dict(source_wallet_id=a, destination_wallet_id=b, amount=10000,
+                   currency="INR", reference="smoke-ref-transfer")
+        receipt = call(route, req, expect=201)[1]
+        assert receipt == dict(req, status="posted", transfer_id=str(uuid.UUID(receipt["transfer_id"])))
+        assert balances() == (100000, 10000)
+        for path, owner, side in [(sender, OWNER, "debit"), (recipient, other, "credit")]:
+            url = path + "/transactions?reference=" + req["reference"]
+            line, = call(url, owner=owner, expect=200)[1]["transactions"]
+            assert line["transaction_id"] == receipt["transfer_id"] and line["type"] == "transfer"
+            assert line["direction"] == side and line["amount"] == 10000
+        call(sender + "/transactions?reference=smoke-ref-transfer", owner=other, expect=404)
+        call(route, req, expect=409)
+        call(route, req, owner=None, expect=403)
+        call(route, req, owner=other, expect=404)
+        call(route, "{", expect=400)
+        call(route, dict(req, reference="bad", destination_wallet_id=a), expect=422)
+        call(route, dict(req, reference="bad", currency="USD"), expect=422)
+        assert call(route, dict(req, reference="bad", amount=100001), expect=422)[1]["error"]["code"] == "INSUFFICIENT_FUNDS"
+        assert balances() == (100000, 10000)
+        second = port()
+        with wallet(dict(env, HTTP_PORT=second)):
+            gate = Barrier(2, timeout=5)
+
+            def spend(target):
+                gate.wait()
+                return call(route, dict(req, reference="process-" + target, amount=80000), target=target)
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results = sorted(pool.map(spend, (HTTP_PORT, second)))
+            assert [r[0] for r in results] == [201, 422]
+            assert results[1][1]["error"]["code"] == "INSUFFICIENT_FUNDS"
+        assert balances() == (20000, 90000)
+        rows = sql("""SELECT j.state, count(*),
+          sum(amount) FILTER(WHERE direction='debit' AND account_id='%s'),
+          sum(amount) FILTER(WHERE direction='credit' AND account_id='%s')
+          FROM transactions j JOIN entries e ON e.transaction_id=j.id
+          WHERE j.reference <> 'seed' GROUP BY j.id ORDER BY sum(amount)""" % (uuid.UUID(a), uuid.UUID(b)))
+        assert rows.splitlines() == ["posted|2|10000|10000", "posted|2|80000|80000"]
+        assert sql("SELECT count(*) FROM transactions") == "3"
+        assert sql("SELECT string_agg(balance::text, ',' ORDER BY balance) FROM account_balances WHERE owner_id IS NOT NULL") == "20000,90000"
+        print("H: 1 posted, 1 insufficient, balances 20000/90000. SQL", rows)
 
 
 if __name__ == "__main__":

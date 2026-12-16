@@ -159,3 +159,11 @@ A sandbox deposit debits the currency settlement asset and credits the owner
 liability in one Execute call. The Go store caps journals at 100 entries,
 including reversals. Reads request 101 to detect overflow. SQL accounting
 rules remain unchanged. See [WALLET.md](WALLET.md) for verification.
+
+## Internal transfer
+A transfer debits the sender liability and credits the recipient liability
+in one currency. No asset moves. Both rows are locked in ascending UUID
+order until completion. Exact-balance spending is valid. Check destination
+headroom before posting and retain the database range guard. A reversal
+uses an inverse journal subject to the same nonnegative balance rule.
+See [TRANSFERS.md](TRANSFERS.md).

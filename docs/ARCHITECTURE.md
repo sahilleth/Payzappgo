@@ -41,3 +41,9 @@ the same server. They validate the owner header and transport models. The
 service checks ownership and delegates to internal/ledger and generated pgx
 queries. PostgreSQL remains authoritative for posting and balances. See
 [wallet boundaries](WALLET.md).
+
+## Same-currency transfers
+The wallet process serves POST /v1/transfers through internal/wallet and
+internal/ledger. The transfer ID is the journal ID. One PostgreSQL transaction
+coordinates both liabilities. The planned distributed transfer service remains
+future work. See [lock ordering and recovery](TRANSFERS.md).

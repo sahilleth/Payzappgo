@@ -48,3 +48,10 @@ tunnel or publish the sandbox. Both hosts must be literal loopback addresses
 and the environment must be development or test. Use disposable synthetic
 data. Keep owner IDs, references and financial payloads out of logs. Treat
 ambiguous writes as unresolved and investigate before further action.
+
+## Transfer access
+DEV_WALLET_API permits spending pre-existing sandbox balances even with
+SANDBOX_FUNDING off. Only a matching source owner may debit. A destination
+can belong to another owner. Successful sending implies a valid recipient
+wallet and currency. Do not expose this identity selector outside an isolated
+local sandbox. Avoid recording references in URLs in external access logs.

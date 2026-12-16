@@ -67,3 +67,8 @@ Follow the [wallet walkthrough](docs/WALLET.md) for opt-in loopback setup,
 synthetic ownership and funding, history and duplicate investigation.
 See [OpenAPI](api/wallet.v1.json). Run make test-wallet for isolated PostgreSQL
 coverage and make smoke-wallet with Python 3 and Docker for disposable HTTP tests.
+
+## Sandbox transfers
+Use [the transfer walkthrough](docs/TRANSFERS.md) to move synthetic INR or USD
+between customer wallets. Run make smoke-transfer for an isolated two-process
+test. DEV_WALLET_API enables spending even when sandbox deposits are off.

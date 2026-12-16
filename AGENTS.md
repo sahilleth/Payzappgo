@@ -71,3 +71,10 @@ hosts and development or test mode. Never trust X-Dev-Owner-ID as authentication
 Keep posted queries owner-scoped and writes inside ledger transactions. Never
 replay ambiguous commits. Run make test-wallet and make smoke-wallet on changes
 to this boundary. Keep examples and api/wallet.v1.json synchronized.
+
+## Transfers
+Maintain docs/TRANSFERS.md and the wallet OpenAPI specification. Lock customer
+accounts in immutable UUID order before reading posted balances. Keep transfer
+validation, journal posting and commit inside one database transaction. Run
+make test-transfer, make test-transfer-concurrency and make smoke-transfer.
+Keep deliberate lock cycles inside disposable test databases.

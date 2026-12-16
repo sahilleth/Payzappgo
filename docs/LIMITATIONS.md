@@ -14,7 +14,7 @@ None identified.
 | 02 | 03 | Medium | Resolved | Generated persistence and store now exercised by TestStore |
 | 04 | 10 | Medium | Planned | Origin policy and forwarding trust belong at the gateway. Current probes do not enable CORS |
 | 02 | 05 | Medium | Resolved | make smoke-wallet verified six opt-in routes and disabled-mode 404 |
-| 03 | 06 | Medium | Planned | Transfer-specific locking and retry policy beyond generic journal operations |
+| 03 | 06 | Medium | Resolved | UUID-ordered LockWallet, post-lock Balance and real PostgreSQL contention tests A–H |
 | 02 | 07 | High | Planned | Request idempotency. Unique references reject duplicates without replaying responses |
 | 02 | 08 | High | Planned | Authentication. Owner UUIDs identify accounts only |
 | 02 | 10 | High | Planned | Authorization. Internal store assumes a trusted caller |
@@ -29,7 +29,7 @@ None identified.
 | 04 | 04 | High | Resolved | Disposable PostgreSQL restart produced readiness 200/503/200. In-flight readiness returned 503 on SIGTERM and the process exited cleanly |
 | 04 | 15 | Medium | Planned | Concurrent ID and log tests passed. Sustained HTTP load needs representative API traffic |
 | 02 | 03 | Medium | Resolved | Repeatable-read contention forced SQLSTATE 40001 and successful retry |
-| 03 | 06 | Medium | Planned | 40P01 classification is unit tested and the retry loop has real 40001 coverage. Force a real deadlock with transfer lock paths once available |
+| 03 | 06 | Medium | Resolved | TestTransferDeadlock observed 40P01 once per run, three draft attempts, two balanced commits and no partial writes. TestTransferLockCancellation verified cancellation during a real wait |
 | 02 | 15 | Medium | Planned | Two-session SQL and store races cover correctness. Sustained loads need representative business traffic |
 | 02 | 22 | Medium | Planned | Production-scale benchmarks need representative history. No throughput guarantee is made |
 | 03 | 24 | High | Planned | Network loss at commit is classified conservatively and never replayed. Fault injection needs the chaos harness and request reconciliation |
@@ -45,3 +45,6 @@ None identified.
 
 The 100-line cap applies to Go store operations. Direct SQL writers can still
 create larger journals. Complete reads reject them without truncation.
+
+Chunk 06 bounded tests do not establish sustained throughput. See
+[scenario evidence](TRANSFERS.md) and the planned work in Chunks 15, 22 and 24.

@@ -105,3 +105,12 @@ EnsureFunding inserts deterministic assets with conflict verification by the
 store. JournalSize bounds line additions and reversal work. HistoryAnchor and
 PostedPage select owned posted entries in descending posting time and ID order.
 See WALLET.md for the cursor contract and reference filter.
+
+## Transfer queries
+LockWallet uses a primary-key lookup with FOR NO KEY UPDATE. Each transaction
+calls it twice in ascending UUID order before ByReference and Balance.
+Transaction-scoped execute reuses Draft, AddLine, Post and bounded Lines.
+PostedPage classifies wallet-transfer lines alongside deposits and reversals.
+The unique reference index remains authoritative. No migration is needed.
+The disposable transfer suite exercises real 40P01 recovery and cancellation
+while blocked. See TRANSFERS.md for the isolation assumptions.

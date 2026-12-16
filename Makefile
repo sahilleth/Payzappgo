@@ -1,6 +1,7 @@
 .PHONY: help fmt vet build test test-race test-integration run-wallet infra-up infra-down infra-logs check
 help:
 	@echo "Wallet: test-wallet smoke-wallet"
+	@echo "Transfers: test-transfer test-transfer-concurrency smoke-transfer"
 	@echo "Persistence: sqlc-generate sqlc-check test-store migrate-create name=example"
 	@echo 'Go: fmt vet build test test-race check'
 	@echo "Ledger: migrate-up migrate-status migrate-down (requires CONFIRM_DOWN) test-ledger"
@@ -50,3 +51,13 @@ smoke-wallet:
 	go build -o bin/wallet ./cmd/wallet
 	go build -o bin/migrate ./cmd/migrate
 	python3 scripts/smoke_wallet.py
+
+.PHONY: test-transfer test-transfer-concurrency smoke-transfer
+test-transfer:
+	go test -race -count=1 -tags=wallet -timeout=90s -v -run '^TestTransfer' ./cmd/migrate ./internal/wallet ./internal/ledger ./internal/platform/config
+test-transfer-concurrency:
+	go test -race -count=2 -tags=wallet -timeout=120s -v -run '^TestTransfer(Concurrent|Deadlock)' ./cmd/migrate
+smoke-transfer:
+	go build -race -o bin/wallet ./cmd/wallet
+	go build -o bin/migrate ./cmd/migrate
+	python3 scripts/smoke_wallet.py --transfer

@@ -688,7 +688,7 @@
     "/v1/wallets/{id}/transactions": {
       "get": {
         "operationId": "history",
-        "summary": "Posted wallet lines newest first. Omitted next_cursor ends traversal. Use reference alone to investigate a deposit.",
+        "summary": "Posted wallet lines newest first. Omitted next_cursor ends traversal. Use reference alone to investigate a deposit or transfer on either owned wallet. The transaction_id is the transfer_id.",
         "parameters": [
           {
             "$ref": "#/components/parameters/RequestID"
@@ -729,7 +729,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Posted wallet lines newest first. Omitted next_cursor ends traversal. Use reference alone to investigate a deposit.",
+            "description": "Posted wallet lines newest first. Omitted next_cursor ends traversal. Use reference alone to investigate a deposit or transfer on either owned wallet. The transaction_id is the transfer_id.",
             "headers": {
               "X-Request-ID": {
                 "description": "Correlation ID. Never use for identity or replay.",
@@ -790,6 +790,133 @@
             "$ref": "#/components/responses/E504"
           }
         }
+      }
+    },
+    "/v1/transfers": {
+      "post": {
+        "operationId": "transfer",
+        "summary": "Move sandbox funds between distinct customer wallets in the same currency.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          },
+          {
+            "$ref": "#/components/parameters/Owner"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferRequest"
+              },
+              "example": {
+                "source_wallet_id": "11111111-1111-4111-8111-111111111111",
+                "destination_wallet_id": "22222222-2222-4222-8222-222222222222",
+                "amount": 25000,
+                "currency": "INR",
+                "reference": "transfer-001"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Confirmed posted transfer.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferReceipt"
+                },
+                "example": {
+                  "source_wallet_id": "11111111-1111-4111-8111-111111111111",
+                  "destination_wallet_id": "22222222-2222-4222-8222-222222222222",
+                  "amount": 25000,
+                  "currency": "INR",
+                  "reference": "transfer-001",
+                  "transfer_id": "33333333-3333-4333-8333-333333333333",
+                  "status": "posted"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "409": {
+            "description": "CONFLICT including duplicate global reference or exhausted transaction retries",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "422": {
+            "description": "INSUFFICIENT_FUNDS or VALIDATION_FAILED",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "504": {
+            "$ref": "#/components/responses/E504"
+          }
+        },
+        "description": "Development only. Source must match the owner header. Destination may have another owner. References are global across deposits and transfers. After COMMIT_UNKNOWN investigate via wallet history by reference. Never auto-replay."
       }
     }
   },
@@ -998,7 +1125,8 @@
             "enum": [
               "deposit",
               "reversal",
-              "entry"
+              "entry",
+              "transfer"
             ]
           },
           "direction": {
@@ -1106,6 +1234,100 @@
               "ok",
               "ready",
               "unavailable"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "TransferRequest": {
+        "type": "object",
+        "required": [
+          "amount",
+          "currency",
+          "reference",
+          "source_wallet_id",
+          "destination_wallet_id"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Integer minor units up to MAX_TRANSFER_MINOR (default and ceiling 100000000).",
+            "minimum": 1,
+            "maximum": 100000000
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "INR",
+              "USD"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "source_wallet_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Canonical nonzero customer wallet UUID."
+          },
+          "destination_wallet_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Canonical nonzero customer wallet UUID."
+          }
+        },
+        "additionalProperties": false
+      },
+      "TransferReceipt": {
+        "type": "object",
+        "required": [
+          "amount",
+          "currency",
+          "reference",
+          "source_wallet_id",
+          "destination_wallet_id",
+          "transfer_id",
+          "status"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Integer minor units up to MAX_TRANSFER_MINOR (default and ceiling 100000000).",
+            "minimum": 1,
+            "maximum": 100000000
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "INR",
+              "USD"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "source_wallet_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Canonical nonzero customer wallet UUID."
+          },
+          "destination_wallet_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Canonical nonzero customer wallet UUID."
+          },
+          "transfer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "posted"
             ]
           }
         },

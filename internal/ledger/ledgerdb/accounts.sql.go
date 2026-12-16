@@ -118,6 +118,27 @@ func (q *Queries) EnsureFunding(ctx context.Context, arg EnsureFundingParams) er
 	return err
 }
 
+const lockWallet = `-- name: LockWallet :one
+SELECT id, owner_id, name, currency, kind, normal_balance, created_at, revision FROM accounts WHERE id=$1 FOR NO KEY UPDATE
+`
+
+// Match the posting trigger's revision update lock mode, compatible with FK key shares.
+func (q *Queries) LockWallet(ctx context.Context, id uuid.UUID) (Account, error) {
+	row := q.db.QueryRow(ctx, lockWallet, id)
+	var i Account
+	err := row.Scan(
+		&i.ID,
+		&i.OwnerID,
+		&i.Name,
+		&i.Currency,
+		&i.Kind,
+		&i.NormalBalance,
+		&i.CreatedAt,
+		&i.Revision,
+	)
+	return i, err
+}
+
 const wallet = `-- name: Wallet :one
 SELECT id, owner_id, name, currency, kind, normal_balance, created_at, revision FROM accounts WHERE owner_id = $1::uuid AND currency = $2
 `

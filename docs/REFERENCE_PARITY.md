@@ -1,6 +1,6 @@
 # Reference parity
 
-Episodes 01–05 inspected at e72c8be, 28eeb85, 3a0159f, 32b45e6 and b0b2c7f. Later rows use branch history for inventory only.
+Episodes 01–06 inspected at e72c8be, 28eeb85, 3a0159f, 32b45e6, b0b2c7f and 99d60ba. Later rows use branch history for inventory only.
 Statuses are Implemented, Partial, Pending, Not verified and Not applicable.
 Pending indicates work outside the current implementation. Partial means only
 some features exist. No later episode has undergone full source or runtime review.
@@ -27,7 +27,10 @@ some features exist. No later episode has undergone full source or runtime revie
 | ep05 | Settlement currency coverage | Partial |
 | ep05 | Posted entry history and keyset pagination | Implemented |
 | ep05 | Handler validation and integration tests | Implemented |
-| ep06 | Concurrent transfers and lock ordering | Pending |
+| ep06 | Wallet transfer route and validation | Implemented |
+| ep06 | Ordered account locks and atomic posting | Implemented |
+| ep06 | Funds errors and bounded retries | Implemented |
+| ep06 | Concurrent spending and conservation tests | Implemented |
 | ep07 | Idempotency and Redis | Pending |
 | ep08 | Authentication and token rotation | Pending |
 | ep09 | Wallet gRPC and contracts | Pending |
@@ -125,3 +128,20 @@ The reference /entries uses descending ID and a base64 before token. Here
 Both fetch a lookahead row and default to 20 with a maximum of 100. The local
 contract also supports reference investigation and explicit reversal links.
 Concurrency, rollback and executable HTTP tests extend the reference coverage.
+
+## Episode 06
+Local origin/ep06 and upstream refs/heads/ep06 both resolved to
+99d60ba450aac43adee32e1a67c8b8cbf902c1b7, matching the recorded short ID.
+The diff from b0b2c7f changed 14 files and added no migration. The reference
+POST /v1/transfers accepts from, to, amount and currency and returns transaction
+metadata. Its wallet store takes UUID-sorted FOR UPDATE locks, reads the
+source balance and posts two lines in one transaction. It uses the database
+default isolation, 422 for insufficient funds and five total attempts on
+40001/40P01. Tests include ten competing withdrawals from one wallet via
+transfers and 200 randomized sends across four wallets.
+
+PayzappGo uses explicit source and destination fields, owner checks, a required
+global reference, a posted receipt and scoped investigation. Its narrower
+row locks match revision updates. The executable keeps three retries after
+the first attempt. Deterministic contention cases, real deadlock injection,
+recipient range checks and two-process tests are detailed in TRANSFERS.md.

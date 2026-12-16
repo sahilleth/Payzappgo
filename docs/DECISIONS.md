@@ -57,3 +57,11 @@
   timestamps. Entry IDs break ties when one journal has multiple lines.
 - Treat write deadlines conservatively because a late commit can survive client
   cancellation. Investigate by reference instead of replaying the write.
+
+## Transfer decisions
+Reuse the wallet listener and owner-filtered history by reference to avoid a
+second journal read API. Keep the transfer limit configurable below the sandbox
+ceiling. Use UUID-ordered FOR NO KEY UPDATE to serialize revision writers while
+permitting entry foreign-key checks. Reuse migration 2 and transaction retries.
+The posted description wallet-transfer identifies these lines for display.
+It confers no access rights.

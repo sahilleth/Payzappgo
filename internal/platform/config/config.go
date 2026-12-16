@@ -14,6 +14,7 @@ import (
 
 type Config struct {
 	WalletAPI, Funding        bool
+	MaxTransfer               int
 	Name, Env, Address        string
 	Level                     slog.Level
 	Format                    string
@@ -129,6 +130,7 @@ func load(lookup func(string) (string, bool)) (Config, error) {
 		return v == "true"
 	}
 	c.WalletAPI = flag("DEV_WALLET_API")
+	c.MaxTransfer = number("MAX_TRANSFER_MINOR", "100000000", 100000000)
 	c.Funding = flag("SANDBOX_FUNDING")
 	check(!c.Funding || c.WalletAPI, "SANDBOX_FUNDING requires DEV_WALLET_API")
 	if c.WalletAPI {

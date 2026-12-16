@@ -26,10 +26,13 @@ var reference = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 type Service struct {
 	store       *ledger.Store
 	funding     bool
+	maxTransfer ledger.Amount
 	initialized atomic.Bool
 }
 
-func New(store *ledger.Store, funding bool) *Service { return &Service{store: store, funding: funding} }
+func New(store *ledger.Store, funding bool) *Service {
+	return NewWithLimit(store, funding, MaxTransfer)
+}
 
 func settlement(c ledger.Currency) uuid.UUID {
 	return uuid.NewSHA1(uuid.NameSpaceURL, []byte("https://github.com/sahilleth/Payzappgo/sandbox/settlement/"+string(c)))
@@ -169,6 +172,8 @@ func (s *Service) History(ctx context.Context, owner, id uuid.UUID, limit int, t
 		kind := "entry"
 		if p.ReversalOf != nil {
 			kind = "reversal"
+		} else if p.Transfer {
+			kind = "transfer"
 		} else if p.Deposit {
 			kind = "deposit"
 		}
