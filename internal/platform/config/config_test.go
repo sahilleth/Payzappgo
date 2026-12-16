@@ -1,0 +1,43 @@
+package config
+
+import (
+	"log/slog"
+	"strings"
+	"testing"
+	"time"
+)
+
+func from(m map[string]string) (Config, error) {
+	return load(func(k string) (string, bool) {
+		v, ok := m[k]
+		if k == "DB_PASSWORD" && !ok {
+			return "test-only", true
+		}
+		return v, ok
+	})
+}
+func TestDefaults(t *testing.T) {
+	c, e := from(nil)
+	if e != nil || c.Name != "wallet" || c.Env != "development" || c.Address != "127.0.0.1:8081" || c.Level != slog.LevelInfo || c.Read != 5*time.Second || c.Shutdown != 10*time.Second || c.Write != 10*time.Second || c.DB.Host != "127.0.0.1" || c.DB.Port != "15432" || c.DB.MaxConns != 8 || c.DB.Timeout != 2*time.Second {
+		t.Fatal("unexpected defaults", e)
+	}
+}
+func TestOverrides(t *testing.T) {
+	c, e := from(map[string]string{"APP_NAME": "gateway", "APP_ENV": "production", "LOG_LEVEL": "debug", "HTTP_HOST": "::1", "HTTP_PORT": "9000", "DB_HOST": "db.example", "DB_PORT": "5555", "DB_SSLMODE": "verify-full", "DB_MAX_CONNS": "3", "READ_TIMEOUT": "1s", "WRITE_TIMEOUT": "4s", "SHUTDOWN_TIMEOUT": "7s", "DB_TIMEOUT": "500ms"})
+	if e != nil || c.Name != "gateway" || c.Env != "production" || c.Address != "[::1]:9000" || c.Level != slog.LevelDebug || c.DB.Host != "db.example" || c.DB.Port != "5555" || c.DB.MaxConns != 3 || c.Read != time.Second || c.Write != 4*time.Second || c.Shutdown != 7*time.Second || c.DB.Timeout != 500*time.Millisecond {
+		t.Fatal("overrides failed", e)
+	}
+}
+func TestInvalid(t *testing.T) {
+	for k, v := range map[string]string{"DB_PASSWORD": "", "APP_NAME": "", "APP_ENV": "bad", "HTTP_HOST": "bad/path", "HTTP_PORT": "0", "DB_PORT": "65536", "LOG_LEVEL": "verbose", "DB_TIMEOUT": "0s", "DB_MAX_CONNS": "-1", "WRITE_TIMEOUT": "1s", "SHUTDOWN_TIMEOUT": "bad", "READ_TIMEOUT": "-1s", "DB_SSLMODE": "prefer", "DB_NAME": "", "DB_USER": ""} {
+		_, e := from(map[string]string{k: v})
+		if e == nil || !strings.Contains(e.Error(), k) || strings.Contains(e.Error(), "test-only") {
+			t.Errorf("expected safe error for %s", k)
+		}
+	}
+	for _, m := range []map[string]string{{"APP_ENV": "production"}, {"DB_HOST": "remote.example"}} {
+		if _, e := from(m); e == nil {
+			t.Error("expected TLS requirement")
+		}
+	}
+}

@@ -1,0 +1,42 @@
+# PayzappGo
+
+A distributed payments engineering sandbox. **Never use real money, real customer
+data or production credentials.** The foundation runs a wallet HTTP process and
+PostgreSQL. Only liveness and readiness are implemented. No funds can move.
+
+## Run locally
+
+Install Go 1.26.11 or later, GNU Make, Docker with Compose v2 or later, OpenSSL
+and curl. From this checkout, in a POSIX-compatible shell, create a password once
+for a new volume. Skip generation if .env already exists.
+
+```sh
+test -f .env || (umask 077 && echo "DB_PASSWORD=$(openssl rand -hex 32)" > .env)
+set -a
+. ./.env
+set +a
+go mod download
+make infra-up
+make run-wallet
+```
+
+Only source trusted, shell-compatible files. Compose reads .env automatically.
+Go reads exported environment variables. Repeat the export step in each new shell.
+See [.env.example](.env.example) for overrides. In a second terminal run
+
+```sh
+curl -i http://127.0.0.1:8081/healthz
+curl -i http://127.0.0.1:8081/readyz
+make check
+# After exporting .env in this terminal
+make test-integration
+```
+
+Use Ctrl-C to stop the wallet and `make infra-down` to remove containers while
+keeping the database volume. Run `make help` for individual checks.
+
+The current stack is Go net/http, slog, pgxpool and PostgreSQL 17.
+See [architecture](docs/ARCHITECTURE.md), [deployment](docs/DEPLOYMENT.md),
+[API](docs/API.md), [security](docs/SECURITY.md) and [progress](docs/PROGRESS.md).
+Adapted from [payments](https://www.fiston.dev/code/payments.git) under MIT.
+See [attribution](THIRD_PARTY_NOTICES.md) and [parity](docs/REFERENCE_PARITY.md).
