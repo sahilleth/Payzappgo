@@ -41,3 +41,15 @@ func TestInvalid(t *testing.T) {
 		}
 	}
 }
+
+func TestHTTPAndPool(t *testing.T) {
+	c, err := from(map[string]string{"LOG_FORMAT": "json", "DB_MIN_CONNS": "2", "MAX_BODY_BYTES": "123", "MAX_HEADER_BYTES": "5555", "IDLE_TIMEOUT": "9s", "REQUEST_TIMEOUT": "3s", "READ_HEADER_TIMEOUT": "1s"})
+	if err != nil || c.Format != "json" || c.DB.MinConns != 2 || c.MaxBody != 123 || c.MaxHeader != 5555 || c.Idle != 9*time.Second || c.Request != 3*time.Second || c.ReadHeader != time.Second {
+		t.Fatal("overrides", err)
+	}
+	for k, v := range map[string]string{"LOG_FORMAT": "xml", "MAX_HEADER_BYTES": "0", "MAX_BODY_BYTES": "16777217", "READ_HEADER_TIMEOUT": "6s", "REQUEST_TIMEOUT": "10s", "IDLE_TIMEOUT": "-1s", "DB_MAX_IDLE": "0s", "DB_MAX_LIFETIME": "bad", "DB_MIN_CONNS": "9"} {
+		if _, e := from(map[string]string{k: v}); e == nil || !strings.Contains(e.Error(), k) {
+			t.Error(k, e)
+		}
+	}
+}

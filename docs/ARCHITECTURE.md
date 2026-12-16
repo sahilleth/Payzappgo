@@ -1,13 +1,13 @@
 # Architecture
 
 ## Running today
-The host wallet process binds 127.0.0.1:8081. Its standard HTTP mux answers
+The host wallet process binds 127.0.0.1:8081. Its HTTP handler answers
 liveness directly. Readiness acquires a pgxpool connection and pings PostgreSQL
 through 127.0.0.1:15432 routed to container port 5432. A named volume stores data.
 The pool connects on demand, allowing startup and recovery during database outages.
 SIGINT and SIGTERM stop new requests, drain active handlers and close the pool.
 
-cmd/wallet owns lifecycle and routing. internal/platform holds shared configuration,
+cmd/wallet wires the pool and probe routes into the shared httpx server lifecycle. internal/platform holds shared configuration,
 logging and PostgreSQL connection code. The wallet owns accounts, transactions, entries
 and the account_balances view in the configured PostgreSQL database.
 cmd/migrate applies db/migrations independently of HTTP startup. SQL triggers
@@ -28,3 +28,11 @@ accepts the shared pgxpool and uses internal/ledger/ledgerdb queries generated
 by sqlc from db/queries and db/migrations. Database constraints remain authoritative.
 The store is exercised by integration tests independently of wallet HTTP routing.
 See [persistence](PERSISTENCE.md).
+
+## Request path
+
+The [shared platform](PLATFORM.md) applies request identification, security
+headers, access logging, recovery, execution deadline and size checks before
+wallet routing. The wallet owns ledger-to-HTTP error translation. Neither
+ledger nor shared middleware imports the wallet executable. No financial
+operation is reachable over HTTP.

@@ -1,6 +1,6 @@
 # Reference parity
 
-Episodes 01–03 inspected at e72c8be, 28eeb85 and 3a0159f. Later rows use branch history for inventory only.
+Episodes 01–04 inspected at e72c8be, 28eeb85, 3a0159f and 32b45e6. Later rows use branch history for inventory only.
 Statuses are Implemented, Partial, Pending, Not verified and Not applicable.
 Pending indicates work outside the current implementation. Partial means only
 some features exist. No later episode has undergone full source or runtime review.
@@ -21,7 +21,7 @@ some features exist. No later episode has undergone full source or runtime revie
 | ep02 | Multi-currency journals balanced per currency | Partial |
 | Local additions | Sealed posting, exact reversals, overdraft guards and isolated SQL suite | Implemented |
 | ep03 | SQL generation and ledger persistence | Implemented |
-| ep04 | Shared configuration, logging, middleware and errors | Partial |
+| ep04 | Shared configuration, logging, middleware and errors | Implemented |
 | ep05 | Wallet API, deposits and pagination | Pending |
 | ep06 | Concurrent transfers and lock ordering | Pending |
 | ep07 | Idempotency and Redis | Pending |
@@ -75,3 +75,22 @@ startup ping. It also generates a Querier interface, converts exact numeric
 values, seals drafts explicitly, verifies inverse entries, maps typed errors
 and retries confirmed transaction conflicts. Tests require real disposable
 databases. Reference startup pool tuning is not adopted.
+
+## Episode 04 comparison
+
+The 3a0159f to 32b45e6 diff adds aggregated environment parsing, wallet-specific
+settings, text and JSON slog with context attributes, request ID validation,
+access recording, panic recovery, strict JSON helpers and application errors.
+The reference tests cover grouped configuration failures, IDs, chain order,
+access logs, recovery, decoding and error envelopes. The reference wires
+middleware and signal-driven draining in the wallet and configures pgx pool size.
+
+PayzappGo extends existing typed configuration and split database settings,
+injects the logger without global replacement and shares server lifecycle.
+Validated incoming IDs follow the same character set and length. UUIDs replace
+invalid IDs. Route templates replace raw paths in logs. No panic value or stack
+is logged. Recovery aborts committed failures. An HTTP catalog and wallet
+adapter keep ledger codes independent. Additional coverage includes cancellation,
+bounded payloads, secure headers, concurrent request isolation, real dependency
+recovery and in-flight shutdown. Version stamping and reference-specific
+environment variable names are outside the local contract.

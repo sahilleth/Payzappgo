@@ -13,15 +13,20 @@ import (
 )
 
 type Config struct {
-	Name, Env, Address    string
-	Level                 slog.Level
-	Read, Write, Shutdown time.Duration
-	DB                    Database
+	Name, Env, Address        string
+	Level                     slog.Level
+	Format                    string
+	ReadHeader, Idle, Request time.Duration
+	MaxBody                   int64
+	MaxHeader                 int
+	Read, Write, Shutdown     time.Duration
+	DB                        Database
 }
 type Database struct {
 	Host, Port, Name, User, Password, SSLMode string
 	Timeout                                   time.Duration
-	MaxConns                                  int32
+	MaxConns, MinConns                        int32
+	MaxIdle, MaxLifetime                      time.Duration
 }
 
 func Load() (Config, error) { return load(os.LookupEnv) }
@@ -60,7 +65,27 @@ func load(lookup func(string) (string, bool)) (Config, error) {
 		check(valid || net.ParseIP(h) != nil, k+" must be a hostname or IP address")
 		return h
 	}
-	c := Config{Name: get("APP_NAME", "wallet"), Env: get("APP_ENV", "development"), Address: net.JoinHostPort(host("HTTP_HOST"), strconv.Itoa(number("HTTP_PORT", "8081", 65535))), Read: duration("READ_TIMEOUT", "5s"), Write: duration("WRITE_TIMEOUT", "10s"), Shutdown: duration("SHUTDOWN_TIMEOUT", "10s")}
+	c := Config{
+		Name:     get("APP_NAME", "wallet"),
+		Env:      get("APP_ENV", "development"),
+		Address:  net.JoinHostPort(host("HTTP_HOST"), strconv.Itoa(number("HTTP_PORT", "8081", 65535))),
+		Read:     duration("READ_TIMEOUT", "5s"),
+		Write:    duration("WRITE_TIMEOUT", "10s"),
+		Shutdown: duration("SHUTDOWN_TIMEOUT", "10s"),
+	}
+	c.ReadHeader = duration("READ_HEADER_TIMEOUT", min(c.Read, 5*time.Second).String())
+	c.Idle = duration("IDLE_TIMEOUT", "60s")
+	c.Request = duration("REQUEST_TIMEOUT", min(8*time.Second, c.Write-c.Write/4).String())
+	c.MaxBody = int64(number("MAX_BODY_BYTES", "1048576", 16<<20))
+	c.MaxHeader = number("MAX_HEADER_BYTES", "32768", 1<<20)
+	check(c.ReadHeader <= c.Read, "READ_HEADER_TIMEOUT cannot exceed READ_TIMEOUT")
+	check(c.Write > c.Request, "WRITE_TIMEOUT must exceed REQUEST_TIMEOUT")
+	format := "json"
+	if c.Env == "development" {
+		format = "text"
+	}
+	c.Format = get("LOG_FORMAT", format)
+	check(c.Format == "json" || c.Format == "text", "LOG_FORMAT must be text or json")
 	check(label.MatchString(c.Name), "APP_NAME must be a short service identifier")
 	switch c.Env {
 	case "development", "test", "staging", "production":
@@ -74,7 +99,22 @@ func load(lookup func(string) (string, bool)) (Config, error) {
 	default:
 		check(false, "LOG_LEVEL must be debug, info, warn or error")
 	}
-	db := Database{Host: host("DB_HOST"), Port: strconv.Itoa(number("DB_PORT", "15432", 65535)), Name: get("DB_NAME", "payzappgo"), User: get("DB_USER", "payzappgo"), Password: get("DB_PASSWORD", ""), SSLMode: get("DB_SSLMODE", "disable"), Timeout: duration("DB_TIMEOUT", "2s"), MaxConns: int32(number("DB_MAX_CONNS", "8", 1000))}
+	db := Database{
+		Host:     host("DB_HOST"),
+		Port:     strconv.Itoa(number("DB_PORT", "15432", 65535)),
+		Name:     get("DB_NAME", "payzappgo"),
+		User:     get("DB_USER", "payzappgo"),
+		Password: get("DB_PASSWORD", ""),
+		SSLMode:  get("DB_SSLMODE", "disable"),
+		Timeout:  duration("DB_TIMEOUT", "2s"),
+		MaxConns: int32(number("DB_MAX_CONNS", "8", 1000)),
+	}
+	minimum, err := strconv.ParseInt(get("DB_MIN_CONNS", "0"), 10, 32)
+	check(err == nil && minimum >= 0 && minimum <= int64(db.MaxConns), "DB_MIN_CONNS must be between zero and DB_MAX_CONNS")
+	db.MinConns = int32(minimum)
+	db.MaxIdle = duration("DB_MAX_IDLE", "15m")
+	db.MaxLifetime = duration("DB_MAX_LIFETIME", "1h")
+	check(c.Request > db.Timeout, "REQUEST_TIMEOUT must exceed DB_TIMEOUT")
 	check(label.MatchString(db.Name), "DB_NAME must be a simple database identifier")
 	check(label.MatchString(db.User), "DB_USER must be a simple role identifier")
 	check(strings.TrimSpace(db.Password) != "", "DB_PASSWORD is required")

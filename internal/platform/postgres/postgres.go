@@ -19,6 +19,9 @@ func Open(ctx context.Context, d config.Database) (*pgxpool.Pool, error) {
 	cfg.ConnConfig.Password = d.Password
 	cfg.ConnConfig.ConnectTimeout = d.Timeout
 	cfg.MaxConns = d.MaxConns
+	cfg.MinConns = d.MinConns
+	cfg.MaxConnIdleTime = d.MaxIdle
+	cfg.MaxConnLifetime = d.MaxLifetime
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		return nil, errors.New("could not initialize PostgreSQL pool")

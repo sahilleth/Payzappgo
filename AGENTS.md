@@ -57,3 +57,10 @@ make sqlc-generate and run make sqlc-check. Never edit generated Go by hand.
 Run make test-ledger and make test-store on disposable databases for ledger
 changes. Use transaction-scoped queries only inside retry callbacks. Keep
 external effects out of retries and never replay an uncertain commit.
+
+## Shared platform
+Maintain docs/PLATFORM.md and docs/API.md with configuration and contract changes.
+Keep route patterns static, propagate request contexts and use fixed log messages.
+Never log raw URLs, bodies, headers, credentials, driver causes or panic values.
+Use the shared error catalog and test unknown commit outcomes separately.
+Run the platform race suite. Simulate outages only on isolated infrastructure.

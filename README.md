@@ -53,3 +53,11 @@ history and reversals. See [persistence](docs/PERSISTENCE.md) and the
 local environment, run `make sqlc-generate`, `make sqlc-check` and
 `make test-store`. Generated Go is included for ordinary builds. The store
 suite uses disposable PostgreSQL databases and enables race detection.
+
+## HTTP platform
+
+See [platform configuration](docs/PLATFORM.md) and [probe and error contracts](docs/API.md).
+To correlate a request with its access log, run
+`curl -i -H 'X-Request-ID: probe-04' http://127.0.0.1:8081/healthz`.
+Use `LOG_FORMAT=json make run-wallet` for structured JSON logs.
+Run `go test -race -count=1 ./internal/platform/... ./cmd/wallet` for focused tests.

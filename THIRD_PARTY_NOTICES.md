@@ -12,3 +12,6 @@ under the same MIT notice above.
 
 The sqlc configuration, query layout and store design draw on payments Episode
 03 (3a0159fbf708606025d90271500e25a527e1f265) under the same MIT notice.
+
+The shared HTTP and logging conventions draw on payments Episode 04
+(32b45e680d00f32b3fa5cb57934e8a74714a4480) under the same MIT notice.

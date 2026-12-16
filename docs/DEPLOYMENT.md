@@ -48,3 +48,18 @@ overwrites. Apply forward migrations with `make migrate-up` and require
 `make migrate-status` to report version=2 dirty=false for Chunk 03.
 Run `make sqlc-generate`, `make sqlc-check` and `make test-store` as described
 in PERSISTENCE.md. The store tests share the isolated ledger harness.
+
+## HTTP runtime verification
+
+See PLATFORM.md for budgets, pool settings and defaults. Start the compiled
+wallet with LOG_FORMAT=json. Wait for the listening event. Match X-Request-ID
+from a probe to the structured access event. Check JSON 404 for an unknown
+path and 405 with Allow for POST /healthz.
+
+For failure testing use a separate disposable PostgreSQL 17 container with
+temporary storage and a fixed unused loopback port. Point a separate wallet
+process at it. Stop and restart only this container, checking readiness
+200/503/200 and liveness 200 throughout. To verify draining, begin a readiness
+GET with Expect: 100-continue and a one-byte body. Wait for 100 Continue,
+send SIGTERM, wait for the drain log and finish the body. Expect 503, then
+clean exit. Remove only the temporary container.

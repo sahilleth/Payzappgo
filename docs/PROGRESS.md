@@ -7,7 +7,7 @@ Episode topics are provisional planning labels. Each chunk requires its own user
 | 01 | Wallet process, HTTP probes and PostgreSQL | Complete |
 | 02 | Double-entry ledger and migrations | Complete |
 | 03 | SQL generation and ledger persistence | Complete |
-| 04 | Shared configuration, logging, middleware and errors | Pending |
+| 04 | Shared configuration, logging, middleware and errors | Complete |
 | 05 | Wallet API, deposits and pagination | Pending |
 | 06 | Concurrent transfers and lock ordering | Pending |
 | 07 | Idempotency and Redis | Pending |
@@ -99,3 +99,18 @@ Development advanced from clean version 1 to clean version 2 with zero ledger
 records. Both probes returned 200 after waiting for startup. SIGTERM exited cleanly.
 See [limitations](LIMITATIONS.md) for the current four-category register.
 Await Chunk 04 instructions.
+
+## Chunk 04 verification, 2026-12-16
+
+Shared configuration, correlated logging, middleware, errors and lifecycle
+implemented. Go module checks, formatting, vet, build, uncached tests and
+race tests passed. make check, sqlc-check, test-integration, test-ledger,
+test-store, migrate-status and Compose validation passed. Race-enabled
+PostgreSQL and ledger runs passed. Development stayed at clean version 2
+with zero accounts, transactions and entries before and after.
+
+The executable returned JSON 404 and 405 with correlated IDs and baseline
+headers. With a disposable database on a stable port, readiness recovered
+200/503/200. Liveness stayed available. SIGTERM drained an active readiness
+request with 503 and exited cleanly. No sensitive test markers appeared in
+the JSON logs. See PLATFORM.md and LIMITATIONS.md. Await Chunk 05 authorization.

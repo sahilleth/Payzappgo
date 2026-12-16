@@ -35,3 +35,15 @@
   The original migration stays unchanged. The down script restores its function.
 - Retry only complete transactions aborted by serialization or deadlock.
   Preserve lazy startup for independent health and readiness probes.
+
+## HTTP platform
+
+- Retain the existing configuration keys and lazy pool. Enforce database,
+  execution and write budgets in increasing order to leave time for a response.
+- Keep handlers synchronous. Suppress late writes and abort committed failures
+  to avoid concurrent writers and misleading success bodies.
+- Preflight even unknown-length bodies within a fixed budget so routes that
+  ignore payloads still return 413 on oversized requests.
+- Use static routes, field allowlisting and a fixed public error catalog.
+  Preserve the existing probe bodies and distinguish uncertain commits from
+  confirmed conflicts. Only the wallet adapter depends on ledger codes.

@@ -28,3 +28,16 @@ and descriptions as sensitive. Never serialize raw PostgreSQL diagnostics,
 unwrapped errors or connection configuration. Only expose reviewed domain codes
 in future APIs. An uncertain commit must be reconciled before another attempt.
 The generator container receives only SQL sources and sqlc configuration.
+
+## HTTP and logs
+
+Require static messages, reviewed attributes and registered route patterns.
+Exclude query strings, untrusted paths, request bodies, authorization, cookies,
+forwarding headers, driver errors and panic payloads. Correlation IDs are
+untrusted and may repeat. Never put credentials into them. They convey no
+authorization or financial replay protection.
+
+Responses use no-store, nosniff, no-referrer and frame denial. There is no
+cross-origin opt-in or HSTS on local HTTP. Future gateway and trusted TLS
+ingress configuration must enforce HTTPS, deliberate origin policy and
+production HSTS after HTTPS rollout. Internal mTLS remains planned.
