@@ -81,3 +81,7 @@ keeps the receipt and financial operation atomic even with Redis disabled.
 Compose starts a Redis 8 cache on 127.0.0.1:16379. Set REDIS_ENABLED=true
 to use it. See [replay and recovery](docs/IDEMPOTENCY.md) and run
 make smoke-idempotency for the two-process disposable demonstration.
+
+## Local authentication
+
+Before enabling wallet business routes, follow [auth setup](docs/AUTHENTICATION.md) to initialize a separate database, generate local keys once and start auth on 127.0.0.1:8082. See [auth OpenAPI](api/auth.v1.json) and [wallet access](docs/AUTHORIZATION.md). Run `make smoke-auth` for an isolated two-service flow including JWT replay and concurrent spending. No email verification or real-money service is provided.

@@ -25,8 +25,8 @@ flow. No SQL, stack, submitted value or internal cause is returned.
 | HTTP | Code | Source or ledger cause |
 |---|---|---|
 | 400 | INVALID_REQUEST | Malformed or missing JSON, unknown fields, trailing data |
-| 401 | UNAUTHORIZED | Reserved category |
-| 403 | FORBIDDEN | Missing development identity or disabled funding |
+| 401 | AUTH_REQUIRED, INVALID_TOKEN, TOKEN_EXPIRED | Missing, invalid or expired bearer |
+| 403 | FORBIDDEN | Forbidden owner header or disabled funding |
 | 404 | NOT_FOUND | Unknown path, ErrAccount, ErrJournal |
 | 405 | METHOD_NOT_ALLOWED | Wrong method on a probe. Allow contains GET, HEAD |
 | 409 | CONFLICT | ErrWallet, ErrReference, ErrState, ErrImmutable, ErrReversal, ErrConflict |
@@ -51,9 +51,7 @@ a timeout, disconnect or ambiguous commit. Financial routes require explicit loc
 See [OpenAPI 3.0.3](../api/wallet.v1.json) for machine-readable schemas and
 examples and [WALLET.md](WALLET.md) for local execution and reconciliation.
 The default is probes only. Enable DEV_WALLET_API on loopback in development
-or test. Funding separately requires SANDBOX_FUNDING. One X-Dev-Owner-ID
-header is required per operation. It is a synthetic owner selector without
-authentication. Owner and path IDs are nonzero hyphenated UUIDs.
+or test. Funding separately requires SANDBOX_FUNDING. Send a Bearer access token on each business operation. Owner and path IDs are nonzero hyphenated UUIDs.
 
 | Method and path | Input | Success |
 |---|---|---|
@@ -96,7 +94,7 @@ expired mutation before response commitment returns 500 COMMIT_UNKNOWN.
 See [the wallet walkthrough](WALLET.md) for local startup and recovery steps.
 
 ## POST /v1/transfers
-Requires the same owner header and strict JSON as wallet creation. Send distinct
+Requires the same Bearer credential and strict JSON as wallet creation. Send distinct
 nonzero source_wallet_id and destination_wallet_id UUIDs, amount (1 through
 MAX_TRANSFER_MINOR, default and cap 100000000), currency (INR or USD matching
 both wallets) and reference using the global deposit format. Success returns
@@ -121,3 +119,9 @@ Matching retries wait for the transaction, then replay the original 201
 and JSON with Idempotency-Replayed: true. Each attempt gets its own transport
 headers. After COMMIT_UNKNOWN investigate before retrying with the original
 key and body. See [failure semantics](IDEMPOTENCY.md).
+
+## Auth service
+
+See [auth OpenAPI](../api/auth.v1.json). Under /v1/auth, POST register returns 201 with id, email and created_at. POST login accepts the same email and password JSON and returns 200 with access_token, token_type, expires_in and refresh_token. POST refresh takes only refresh_token and replaces both credentials. Use one Bearer access credential for GET me and empty POST logout or logout-all (204). Probes stay public. Never retry uncertain refreshes. See [session recovery](AUTHENTICATION.md).
+
+401 covers AUTH_REQUIRED, INVALID_CREDENTIALS, INVALID_TOKEN, TOKEN_EXPIRED, INVALID_REFRESH_TOKEN, REFRESH_TOKEN_REUSED and SESSION_REVOKED. Disabled login is generic. ACCOUNT_DISABLED and FORBIDDEN return 403, EMAIL_ALREADY_REGISTERED returns 409 and RATE_LIMITED returns 429.

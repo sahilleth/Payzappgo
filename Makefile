@@ -1,5 +1,6 @@
 .PHONY: help fmt vet build test test-race test-integration run-wallet infra-up infra-down infra-logs check
 help:
+	@echo "Auth: auth-keys auth-db-init auth-migrate-up auth-migrate-down auth-migrate-status run-auth sqlc-auth-generate sqlc-auth-check test-auth test-auth-concurrency smoke-auth"
 	@echo "Idempotency: test-idempotency test-idempotency-concurrency test-redis smoke-idempotency"
 	@echo "Wallet: test-wallet smoke-wallet"
 	@echo "Transfers: test-transfer test-transfer-concurrency smoke-transfer"
@@ -74,3 +75,27 @@ smoke-idempotency:
 	go build -race -o bin/wallet ./cmd/wallet
 	go build -o bin/migrate ./cmd/migrate
 	python3 -B scripts/smoke_wallet.py --idempotency
+
+.PHONY: auth-keys auth-db-init auth-migrate-up auth-migrate-down auth-migrate-status run-auth sqlc-auth-generate sqlc-auth-check test-auth test-auth-concurrency smoke-auth
+auth-keys:
+	go run ./cmd/authkeys
+auth-db-init:
+	go run ./cmd/migrate auth-init
+auth-migrate-up auth-migrate-down auth-migrate-status:
+	go run ./cmd/migrate auth-$(@:auth-migrate-%=%)
+run-auth:
+	go run ./cmd/auth
+sqlc-auth-generate:
+	sh scripts/sqlc.sh generate auth
+sqlc-auth-check:
+	sh scripts/sqlc.sh check auth
+test-auth:
+	go test -race -count=1 -tags=auth -timeout=180s -v ./internal/auth ./internal/platform/authn ./cmd/migrate
+test-auth-concurrency:
+	go test -race -count=2 -tags=auth -timeout=240s -v -run 'TestAuthConcurrent' ./cmd/migrate ./internal/auth
+smoke-auth:
+	go build -race -o bin/auth ./cmd/auth
+	go build -race -o bin/wallet ./cmd/wallet
+	go build -o bin/migrate ./cmd/migrate
+	go build -o bin/authkeys ./cmd/authkeys
+	python3 -B scripts/smoke_auth.py

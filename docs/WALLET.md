@@ -11,7 +11,7 @@ checks HTTP behavior and SQL, restarts its own database and removes the
 container and anonymous volume. It ignores application environment settings.
 
 The following manual run intentionally persists synthetic wallets and journals
-in your local development database. Follow README to create a private .env first.
+in your local development database. First start auth and define local_session from [auth setup](AUTHENTICATION.md).
 
 ```sh
 set -a
@@ -25,13 +25,12 @@ DEV_WALLET_API=true SANDBOX_FUNDING=true ./bin/wallet
 ```
 
 In another shell with curl, uuidgen and jq, use a fresh synthetic owner.
-Keep OWNER, ID and REF for later investigation.
+Keep the session, ID and REF for later investigation.
 
 ```sh
 BASE=http://127.0.0.1:8081/v1/wallets
-OWNER=$(uuidgen)
+H=$(local_session)
 REF=$(uuidgen)
-H="X-Dev-Owner-ID: $OWNER"
 JSON='Content-Type: application/json'
 CREATE_KEY="Idempotency-Key: $(uuidgen)"
 DEPOSIT_KEY="Idempotency-Key: $(uuidgen)"
@@ -61,12 +60,8 @@ Staging, production, hostnames and wildcard binds fail configuration validation
 when the API is enabled. With the API off the routes return 404. With only
 funding off deposit requests return 403.
 
-Every request requires one X-Dev-Owner-ID header containing a nonzero,
-hyphenated UUID. It selects an owner. Anyone with local access can claim any
-UUID. This provides no authentication. Do not forward, tunnel, publish or
-proxy this listener. No query, request body, request ID or forwarding header
-can override the selector. A verified principal must replace it before shared
-deployment. The service checks immutable owner and account kind before each
+Every business request requires one Bearer access token. The verified subject
+determines the owner. Do not forward, tunnel, publish or proxy this listener. The service checks immutable owner and account kind before each
 wallet operation. Foreign wallets and system accounts return the same 404 as
 missing wallets. History also scopes the SQL query and cursor to the owner.
 

@@ -14,8 +14,7 @@ cmd/migrate applies db/migrations independently of HTTP startup. SQL triggers
 enforce posting. See [the ledger ER diagram](LEDGER.md#schema).
 
 ## Planned
-The REST gateway will route authenticated requests. Auth will manage identities
-and JWTs. Wallet will add holds. Transfer will coordinate
+The REST gateway will route authenticated requests. Wallet will add holds. Transfer will coordinate
 sagas. Notification and webhook will consume events for independent deliveries.
 Planned infrastructure includes gRPC/Protobuf, a transactional outbox,
 NATS JetStream, OpenTelemetry, Prometheus, Grafana, Jaeger, k6, GitHub Actions,
@@ -37,7 +36,7 @@ wallet routing. The wallet owns ledger-to-HTTP error translation. Neither
 ledger nor shared middleware imports the wallet executable. Business routes default to disabled.
 
 In development or test, cmd/wallet can register internal/wallet handlers on
-the same server. They validate the owner header and transport models. The
+the same server. They use a verified subject and transport models. The
 service checks ownership and delegates to internal/ledger and generated pgx
 queries. PostgreSQL remains authoritative for posting and balances. See
 [wallet boundaries](WALLET.md).
@@ -54,3 +53,7 @@ package derives scoped identities. Ledger.Once serializes competing attempts
 in PostgreSQL and binds the wallet service to the current transaction.
 Only committed results enter the optional Redis cache. PostgreSQL verifies
 every replay. See [IDEMPOTENCY.md](IDEMPOTENCY.md).
+
+## Identity service
+
+cmd/auth runs on port 8082 with independent configuration, keys, migrations and pool. internal/auth manages credentials and sessions. internal/platform/authn verifies JWTs offline for both services. The user UUID crosses the service boundary as a signed subject. See [auth schema](AUTHENTICATION.md) and [wallet trust boundary](AUTHORIZATION.md).

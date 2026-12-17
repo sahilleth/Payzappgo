@@ -19,6 +19,8 @@ type Redis struct {
 	Dial, Read, Write, TTL time.Duration
 }
 type Config struct {
+	Auth                      Auth
+	WalletAuth                string
 	Redis                     Redis
 	WalletAPI, Funding        bool
 	MaxTransfer               int
@@ -136,6 +138,17 @@ func load(lookup func(string) (string, bool)) (Config, error) {
 		check(v == "true" || v == "false", key+" must be true or false")
 		return v == "true"
 	}
+	c.WalletAuth = get("WALLET_AUTH_MODE", "jwt")
+	check(c.WalletAuth == "jwt" || c.WalletAuth == "test-header" && c.Env == "test", "WALLET_AUTH_MODE must be jwt or test-header in test only")
+	c.Auth = Auth{Issuer: get("AUTH_JWT_ISSUER", "payzappgo-auth"), Audience: get("AUTH_JWT_AUDIENCE", "payzappgo"), KeyID: get("AUTH_JWT_KEY_ID", "local-1"),
+		Public: get("AUTH_JWT_PUBLIC_KEY_FILE", ".local-keys/verify.pem"), Private: get("AUTH_JWT_PRIVATE_KEY_FILE", ".local-keys/signing.pem"),
+		Access: duration("AUTH_ACCESS_TOKEN_TTL", "15m"), Refresh: duration("AUTH_REFRESH_TOKEN_TTL", "168h"), Session: duration("AUTH_SESSION_MAX_AGE", "168h"), HashSlots: number("AUTH_PASSWORD_HASH_CONCURRENCY", "2", 8)}
+	a := &c.Auth
+	a.Skew, err = time.ParseDuration(get("AUTH_CLOCK_SKEW", "5s"))
+	check(err == nil && a.Skew >= 0 && a.Skew <= 30*time.Second, "invalid AUTH_CLOCK_SKEW")
+	check(label.MatchString(a.Issuer) && label.MatchString(a.Audience) && label.MatchString(a.KeyID), "invalid AUTH_JWT identifiers")
+	check(a.Access%time.Second == 0 && a.Access >= time.Second && a.Access <= time.Hour && a.Access <= a.Session && a.Refresh >= time.Second && a.Refresh <= 30*24*time.Hour && a.Session <= 30*24*time.Hour, "invalid auth token lifetime")
+	check(strings.TrimSpace(a.Public) != "" && strings.TrimSpace(a.Private) != "" && a.Public != a.Private, "invalid signing key configuration")
 	c.WalletAPI = flag("DEV_WALLET_API")
 	c.MaxTransfer = number("MAX_TRANSFER_MINOR", "100000000", 100000000)
 	c.Funding = flag("SANDBOX_FUNDING")

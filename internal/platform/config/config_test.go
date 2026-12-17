@@ -99,3 +99,22 @@ func TestCacheConfig(t *testing.T) {
 		}
 	}
 }
+
+func TestAuthConfig(t *testing.T) {
+	for k, v := range map[string]string{"AUTH_CLOCK_SKEW": "31s", "AUTH_PASSWORD_HASH_CONCURRENCY": "0", "AUTH_ACCESS_TOKEN_TTL": "2h", "AUTH_SESSION_MAX_AGE": "0s", "AUTH_JWT_KEY_ID": "", "AUTH_JWT_ISSUER": "", "AUTH_JWT_AUDIENCE": "", "AUTH_REFRESH_TOKEN_TTL": "1000h", "WALLET_AUTH_MODE": "test-header"} {
+		if _, e := from(map[string]string{k: v}); e == nil {
+			t.Fatal(k)
+		}
+	}
+	t.Setenv("DB_PASSWORD", "synthetic")
+	t.Setenv("AUTH_HOST", "0.0.0.0")
+	if _, e := LoadAuth(); e == nil {
+		t.Fatal("public")
+	}
+	t.Setenv("AUTH_HOST", "127.0.0.1")
+	t.Setenv("AUTH_DB_NAME", "wallet")
+	t.Setenv("DB_NAME", "wallet")
+	if _, e := LoadAuth(); e == nil {
+		t.Fatal("shared database")
+	}
+}

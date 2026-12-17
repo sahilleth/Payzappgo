@@ -91,3 +91,7 @@ Run make migrate-up and make migrate-status before starting the API.
 Version 3 refuses down on populated results. Use make smoke-idempotency to
 simulate cache interruption without disrupting development. make infra-down
 stops both services and keeps the PostgreSQL volume.
+
+## Auth on port 8082
+
+Follow [local setup](AUTHENTICATION.md) before enabling wallet routes. Provision payzappgo_auth with make auth-db-init, apply make auth-migrate-up and check make auth-migrate-status (1, clean). Keep wallet version 3. Use make auth-keys only with new destinations. Both service shells need matching issuer, audience, key ID and verification file. Keep signing material with auth. Check both probes on each port. Use disposable databases for rollback tests.

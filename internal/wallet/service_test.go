@@ -44,7 +44,7 @@ func TestValidation(t *testing.T) {
 func TestHTTPValidation(t *testing.T) {
 	owner, id := uuid.NewString(), uuid.NewString()
 	path := "/v1/wallets/" + id
-	api := Handler(New(nil, true), 1024)
+	api := TestHeaderHandler(New(nil, true), 1024, nil)
 	for _, tc := range []struct {
 		method, path, body, owner string
 		code                      int
@@ -96,7 +96,7 @@ func TestTransferValidation(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	h := Handler(svc, 1024)
+	h := TestHeaderHandler(svc, 1024, nil)
 	for _, body := range []string{`{"amount":0.5}`, `{"amount":9223372036854775808}`, `{"amount":1,"AMOUNT":2}`, `{"source_wallet_id":"x","source_wallet_id":"y"}`, `{}{}`, `{"unknown":1}`, "{}"} {
 		r := httptest.NewRequest("POST", "/v1/transfers", strings.NewReader(body))
 		r.Header.Set("Idempotency-Key", "test")
@@ -116,7 +116,7 @@ func TestTransferValidation(t *testing.T) {
 }
 
 func TestIdempotencyHeaders(t *testing.T) {
-	h := Handler(New(nil, true), 4096)
+	h := TestHeaderHandler(New(nil, true), 4096, nil)
 	for _, keys := range [][]string{nil, {""}, {"one", "two"}, {"a:b"}, {strings.Repeat("a", 129)}} {
 		r := httptest.NewRequest("POST", "/v1/wallets", strings.NewReader(`{"name":"demo","currency":"INR"}`))
 		r.Header.Set("Content-Type", "application/json")
@@ -129,5 +129,15 @@ func TestIdempotencyHeaders(t *testing.T) {
 		if out.Code != 400 {
 			t.Fatal(out.Code)
 		}
+	}
+}
+
+func TestWalletRequiresPrincipalEvenWithoutVerifier(t *testing.T) {
+	req := httptest.NewRequest("GET", "/v1/wallets", nil)
+	req.Header.Set(OwnerHeader, uuid.NewString())
+	res := httptest.NewRecorder()
+	Handler(nil, 1024).ServeHTTP(res, req)
+	if res.Code != 403 {
+		t.Fatal(res.Code)
 	}
 }

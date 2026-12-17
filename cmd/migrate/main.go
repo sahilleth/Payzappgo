@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/jackc/pgx/v5"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/golang-migrate/migrate/v4"
@@ -27,12 +29,24 @@ func main() {
 		}
 		return
 	}
-	c, err := config.Load()
+	action, path := os.Args[1], "file://db/migrations"
+	loader := config.Load
+	if strings.HasPrefix(action, "auth-") {
+		loader = config.LoadAuth
+		action = strings.TrimPrefix(action, "auth-")
+		path = "file://db/auth/migrations"
+	}
+	c, err := loader()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	if err = run(c, os.Args[1], "file://db/migrations"); err != nil {
+	if action == "init" && os.Args[1] == "auth-init" {
+		err = provision(c)
+	} else {
+		err = run(c, action, path)
+	}
+	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
@@ -90,6 +104,29 @@ func run(c config.Config, action, path string) error {
 	fmt.Printf("version=%d dirty=%t\n", v, dirty)
 	if dirty {
 		return errors.New("dirty migration: manual review required")
+	}
+	return nil
+}
+
+func provision(c config.Config) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	name := c.DB.Name
+	c.DB.Name = "postgres"
+	pool, e := postgres.Open(ctx, c.DB)
+	fail := errors.New("auth database provisioning failed")
+	if e != nil {
+		return fail
+	}
+	defer pool.Close()
+	var exists bool
+	if e = pool.QueryRow(ctx, "SELECT EXISTS(SELECT FROM pg_database WHERE datname=$1)", name).Scan(&exists); e != nil {
+		return fail
+	}
+	if !exists {
+		if _, e = pool.Exec(ctx, "CREATE DATABASE "+pgx.Identifier{name}.Sanitize()+" TEMPLATE template0"); e != nil {
+			return fail
+		}
 	}
 	return nil
 }

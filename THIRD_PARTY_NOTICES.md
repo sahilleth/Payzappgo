@@ -27,3 +27,5 @@ under the same MIT notice. Copyright (c) 2026 dev-marker.
 The durable replay and optional Redis integration draw on payments Episode 07
 (6f4e9c4ab08f81b0456c5be5f39379545246c50e) under the same MIT notice.
 Copyright (c) 2026 dev-marker. The go-redis client retains its upstream license.
+
+Chunk 08 reviewed MIT-licensed payments origin/ep08 at b0bfb000c09a00634e8c6677d5a1b1fbb2818fa7 under the attribution above. The implementation uses [golang-jwt/jwt v5.4.0](https://github.com/golang-jwt/jwt/blob/v5.4.0/LICENSE) (MIT) and [Go x/crypto v0.62.0](https://github.com/golang/crypto/blob/v0.62.0/LICENSE) (BSD-3-Clause).

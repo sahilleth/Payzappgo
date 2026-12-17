@@ -10,6 +10,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/sahilleth/Payzappgo/internal/ledger"
+	"github.com/sahilleth/Payzappgo/internal/platform/authn"
 	"github.com/sahilleth/Payzappgo/internal/platform/httpx"
 	idem "github.com/sahilleth/Payzappgo/internal/platform/idempotency"
 )
@@ -35,6 +36,15 @@ func Handler(s *Service, max int64) http.Handler {
 	return HandlerWithCache(s, max, nil)
 }
 func HandlerWithCache(s *Service, max int64, cache idem.Cache) http.Handler {
+	return routesForIdentity(s, max, cache, false)
+}
+
+// TestHeaderHandler permits impersonation only for explicitly isolated test fixtures.
+func TestHeaderHandler(s *Service, max int64, cache idem.Cache) http.Handler {
+	return routesForIdentity(s, max, cache, true)
+}
+
+func routesForIdentity(s *Service, max int64, cache idem.Cache, testHeader bool) http.Handler {
 	h := handler{s, max, cache}
 	mux := http.NewServeMux()
 	register := func(pattern string, get, post operation) {
@@ -56,8 +66,12 @@ func HandlerWithCache(s *Service, max int64, cache idem.Cache) http.Handler {
 				httpx.WriteError(w, r, &httpx.Error{Kind: httpx.Method})
 				return
 			}
-			owner, ok := identifier(r.Header.Get(OwnerHeader))
-			if !ok || len(r.Header.Values(OwnerHeader)) != 1 {
+			principal, verified := authn.From(r.Context())
+			owner, ok := principal.User, verified
+			if testHeader && !verified && len(r.Header.Values("Authorization")) == 0 && len(r.Header.Values(OwnerHeader)) == 1 {
+				owner, ok = identifier(r.Header.Get(OwnerHeader))
+			}
+			if !ok {
 				httpx.WriteError(w, r, &httpx.Error{Kind: httpx.Forbidden})
 				return
 			}

@@ -11,7 +11,7 @@ Episode topics are provisional planning labels. Each chunk requires its own user
 | 05 | Wallet API, deposits and pagination | Complete |
 | 06 | Concurrent transfers and lock ordering | Complete |
 | 07 | Idempotency and Redis | Complete |
-| 08 | Authentication and token rotation | Pending |
+| 08 | Authentication and token rotation | Complete |
 | 09 | Wallet gRPC and contracts | Pending |
 | 10 | Gateway, ownership and rate limits | Pending |
 | 11 | JetStream, outbox and durable consumption | Pending |
@@ -65,8 +65,8 @@ None.
 | 03 | sqlc-generated ledger persistence |
 | 05 | Wallet business endpoints and deposits |
 | 07 | Request idempotency |
-| 08 | Authentication |
-| 10 | Gateway authorization and wallet ownership checks |
+| 08 | Authentication implemented. See verification below |
+| 10 | Gateway authorization. Wallet verifies subjects locally |
 | 12 | Holds and pending transfer settlement |
 | 18 | FX and multi-currency accounting |
 | 20 | Automated reconciliation |
@@ -144,3 +144,14 @@ Compose and all wallet and transfer regression checks passed. Repeated
 runs exercised cache loss and HTTP response discard. See
 [scenario results](IDEMPOTENCY.md). Database connection loss during COMMIT
 remains a Chunk 24 exercise.
+
+## Chunk 08 verification, 2026-12-17
+
+Baseline 9a60688, reference ep08 b0bfb00. Both sqlc checks and OpenAPI
+validations passed. Go build, vet, unit, race, database integration and
+all earlier regression and smoke targets passed. Auth migration 1 passed
+isolated rollback and reapplication. Wallet migration 3 remains unchanged.
+Both development databases were clean and empty before and after testing.
+See [authentication races](AUTHENTICATION.md#verification-evidence) and
+[authenticated accounting results](AUTHORIZATION.md#evidence). Only explicit
+test fixtures accept synthetic owner headers.

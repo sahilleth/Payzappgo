@@ -9,6 +9,15 @@ import (
 type Kind string
 
 const (
+	EmailTaken   Kind = "EMAIL_ALREADY_REGISTERED"
+	Disabled     Kind = "ACCOUNT_DISABLED"
+	Revoked      Kind = "SESSION_REVOKED"
+	Reuse        Kind = "REFRESH_TOKEN_REUSED"
+	Refresh      Kind = "INVALID_REFRESH_TOKEN"
+	Expired      Kind = "TOKEN_EXPIRED"
+	Token        Kind = "INVALID_TOKEN"
+	Credentials  Kind = "INVALID_CREDENTIALS"
+	AuthRequired Kind = "AUTH_REQUIRED"
 	Reused       Kind = "IDEMPOTENCY_KEY_REUSED"
 	Invalid      Kind = "INVALID_REQUEST"
 	Validation   Kind = "VALIDATION_FAILED"
@@ -33,6 +42,15 @@ type problem struct {
 }
 
 var catalog = map[Kind]problem{
+	EmailTaken:   {409, "Email already registered."},
+	Disabled:     {403, "Account disabled."},
+	Revoked:      {401, "Session is no longer active."},
+	Reuse:        {401, "Session revoked. Sign in again."},
+	Refresh:      {401, "Invalid refresh token."},
+	Expired:      {401, "Access token expired."},
+	Token:        {401, "Invalid access token."},
+	Credentials:  {401, "Invalid email or password."},
+	AuthRequired: {401, "Bearer authentication required."},
 	Reused:       {409, "This key was used for a different request."},
 	Invalid:      {400, "The request is invalid."},
 	Validation:   {422, "Validation failed."},

@@ -1,6 +1,6 @@
 # Reference parity
 
-Episodes 01–07 inspected at e72c8be, 28eeb85, 3a0159f, 32b45e6, b0b2c7f, 99d60ba and 6f4e9c4. Later rows use branch history for inventory only.
+Episodes 01–08 inspected at e72c8be, 28eeb85, 3a0159f, 32b45e6, b0b2c7f, 99d60ba, 6f4e9c4 and b0bfb00. Later rows use branch history for inventory only.
 Statuses are Implemented, Partial, Pending, Not verified and Not applicable.
 Pending indicates work outside the current implementation. Partial means only
 some features exist. No later episode has undergone full source or runtime review.
@@ -17,7 +17,7 @@ some features exist. No later episode has undergone full source or runtime revie
 | ep02 | Journal balancing, append-only history and derived balances | Implemented |
 | ep02 | Versioned up, one-step down and version reporting | Implemented |
 | ep02 | CLI scaffold (local migrate-create) | Implemented |
-| ep02 | Separate wallet, auth and transfer databases at Compose initialization | Pending |
+| ep02 | Separate wallet and auth databases via explicit provisioning. Transfer database pending | Partial |
 | ep02 | Multi-currency journals balanced per currency | Partial |
 | Local additions | Sealed posting, exact reversals, overdraft guards and isolated SQL suite | Implemented |
 | ep03 | SQL generation and ledger persistence | Implemented |
@@ -32,7 +32,7 @@ some features exist. No later episode has undergone full source or runtime revie
 | ep06 | Funds errors and bounded retries | Implemented |
 | ep06 | Concurrent spending and conservation tests | Implemented |
 | ep07 | Idempotency and Redis | Implemented |
-| ep08 | Authentication and token rotation | Pending |
+| ep08 | Authentication and token rotation | Implemented |
 | ep09 | Wallet gRPC and contracts | Pending |
 | ep10 | Gateway, ownership and rate limits | Pending |
 | ep11 | JetStream, outbox and durable consumption | Pending |
@@ -165,3 +165,9 @@ hashes keys, uses 409 for mismatch, waits on a transaction lock and retains
 completed responses indefinitely. Redis is optional and every hit requires
 PostgreSQL verification. The local header is Idempotency-Replayed. See
 [verification and retention](IDEMPOTENCY.md).
+
+## Episode 08
+
+Local origin/ep08 and remote ep08 both resolved to b0bfb000c09a00634e8c6677d5a1b1fbb2818fa7. The ep07 comparison touched 28 files (+1478/−12). The standalone reference adds registration, login with dummy verification, EdDSA issuance, JWT profile, opaque-token logout and refresh. Its two migrations store users and hashed refresh tokens with family, parent, rotation and revocation fields. Refresh locks the token and commits family revocation on reuse. Tests cover passwords, access tokens, login, rotation and reuse. The diff leaves wallet routes unprotected.
+
+PayzappGo implements those capabilities with deliberate contract differences. Logout uses a verified session, logout-all is additional, and a separate family row fixes absolute expiry. User-first locks coordinate multiple processes. Auth migration 1 adds token lineage and events. We use two Argon2 lanes instead of four, a 256-byte ceiling instead of 128 runes, pinned audience and key ID, and JWT checks before wallet replay. The reference pins jwt v5.3.1 and x/crypto v0.59.0. Our tested versions are v5.4.0 and v0.62.0. Both designs require protection against stolen bearer credentials.

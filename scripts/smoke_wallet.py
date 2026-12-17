@@ -106,7 +106,7 @@ def smoke(cid, env):
     with wallet(dict(env, DEV_WALLET_API="false", SANDBOX_FUNDING="false")):
         call(base, expect=404)
         call("/v1/transfers", {}, expect=404)
-    bad = subprocess.run(["./bin/wallet"], env=dict(env, APP_ENV="production", DB_SSLMODE="verify-full"),
+    bad = subprocess.run(["./bin/wallet"], env=dict(env, APP_ENV="production", WALLET_AUTH_MODE="jwt", DB_SSLMODE="verify-full"),
                          capture_output=True, timeout=5)
     assert bad.returncode != 0 and b"DEV_WALLET_API" in bad.stderr
     print("production startup refused")
@@ -251,7 +251,7 @@ if __name__ == "__main__":
     try:
         HTTP_PORT = port()
         # Do not inherit libpq or application configuration from the developer.
-        settings = dict(PATH=os.environ["PATH"], APP_ENV="test", HTTP_PORT=HTTP_PORT,
+        settings = dict(PATH=os.environ["PATH"], APP_ENV="test", WALLET_AUTH_MODE="test-header", HTTP_PORT=HTTP_PORT,
                         DB_PORT=db_port, DB_NAME="postgres", DB_USER="postgres",
                         DB_PASSWORD=PASSWORD, DEV_WALLET_API="true", SANDBOX_FUNDING="true")
         smoke(container, settings)

@@ -16,8 +16,8 @@ None identified.
 | 02 | 05 | Medium | Resolved | make smoke-wallet verified six opt-in routes and disabled-mode 404 |
 | 03 | 06 | Medium | Resolved | UUID-ordered LockWallet, post-lock Balance and real PostgreSQL contention tests A–H |
 | 02 | 07 | High | Resolved | Migration 3 and TestIdempotencyConcurrent produced one journal and 99 replays. Two-process, restart, outage, TTL and discarded-response cases passed |
-| 02 | 08 | High | Planned | Authentication. Owner UUIDs identify accounts only |
-| 02 | 10 | High | Planned | Authorization. Internal store assumes a trusted caller |
+| 02 | 08 | High | Resolved | make smoke-auth verified JWT subjects, failed spoofing, foreign 404s and replay after rotation |
+| 02 | 10 | High | Partial | Wallet verifies owners locally. Gateway enforcement remains pending |
 | 02 | 12 | Medium | Planned | Holds. Current availability equals posted balance |
 | 02 | 18 | Medium | Planned | FX. Each journal has exactly one currency |
 | 02 | 20 | Medium | Planned | Scheduled reconciliation. LEDGER.md provides a manual query |
@@ -38,6 +38,9 @@ None identified.
 
 | Origin | Target | Severity | Status | Evidence and remediation |
 |---|---|---|---|---|
+| 08 | 10 | High | Open | Fixed 20-login window is shared per process. Smoke admitted 20 and throttled eight. Add distributed abuse controls and review enrollment disclosure |
+| 08 | 21 | High | Open | Wallet accepted an issued JWT after logout. Review offline access window, key rotation, event retention and database privileges before shared use |
+| 08 | 22 | Medium | Open | Two concurrent Argon2 operations use about 128 MiB of working memory. Profile queueing and peak RSS under sustained load |
 | 07 | 22 | Medium | Open | Results grow indefinitely. Measure storage, cache latency and lock contention before designing archives with permanent replay evidence. |
 | 03 | 05 | Medium | Resolved | TestWallet posted 100 lines and rejected 101. Complete reads use LIMIT 101 and reject overflow |
 | 04 | 22 | Medium | Open | Body limit middleware buffers bounded input and the decoder reads it again. Profile concurrent memory use and share validated bytes if needed |

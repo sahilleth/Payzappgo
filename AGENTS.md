@@ -87,3 +87,7 @@ the receipt before commit. Never publish uncommitted data or trust Redis alone.
 Keep migration 3 receipts indefinitely. Update docs/IDEMPOTENCY.md and OpenAPI.
 Run make test-idempotency, test-idempotency-concurrency, test-redis and
 smoke-idempotency. Use disposable infrastructure for faults and eviction.
+
+## Authentication boundary
+
+Keep credentials, token digests and session events in the independent auth database. Run make sqlc-auth-check, make test-auth, make test-auth-concurrency and make smoke-auth for identity changes. Never log tokens or commit keys. Require verified subjects before wallet lookup and replay. Reserve test-header for isolated test fixtures. Keep the user → session → token lock order and commit reuse revocations before responding.

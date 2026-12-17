@@ -4,8 +4,7 @@ Use synthetic funds and identities on an isolated loopback machine. With
 DEV_WALLET_API off, POST /v1/transfers returns 404. Enabling it requires
 development or test and literal loopback HTTP and DB hosts. The separate
 SANDBOX_FUNDING flag permits deposits. It need not be enabled to spend
-existing funds. Never publish this listener or trust X-Dev-Owner-ID as
-authentication. Anyone with the sender's owner UUID can impersonate them.
+existing funds. Only the verified sender can debit. Complete [auth setup](AUTHENTICATION.md) before starting wallet.
 
 ## Try it
 
@@ -27,8 +26,9 @@ reference for investigation. The example assumes the default transfer cap.
 
 ```sh
 BASE=http://127.0.0.1:8081/v1
-S="X-Dev-Owner-ID: $(uuidgen)"
-R="X-Dev-Owner-ID: $(uuidgen)"
+# Define local_session from AUTHENTICATION.md first.
+S=$(local_session)
+R=$(local_session)
 JSON='Content-Type: application/json'
 A_KEY="Idempotency-Key: $(uuidgen)"
 B_KEY="Idempotency-Key: $(uuidgen)"

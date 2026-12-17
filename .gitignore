@@ -9,3 +9,6 @@
 *.test
 coverage.*
 .DS_Store
+/.local-keys/
+/auth
+*.priv

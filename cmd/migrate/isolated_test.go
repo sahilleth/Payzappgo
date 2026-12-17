@@ -1,4 +1,4 @@
-//go:build ledger || store || wallet
+//go:build ledger || store || wallet || auth
 
 package main
 
@@ -16,8 +16,11 @@ import (
 )
 
 func isolated(t *testing.T) *pgxpool.Pool {
+	return isolatedDB(t, config.Load, "db/migrations", "entries")
+}
+func isolatedDB(t *testing.T, load func() (config.Config, error), dir, table string) *pgxpool.Pool {
 	ctx := t.Context()
-	c, err := config.Load()
+	c, err := load()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -48,13 +51,13 @@ func isolated(t *testing.T) *pgxpool.Pool {
 		t.Fatal(err)
 	}
 	t.Cleanup(db.Close)
-	const path = "file://../../db/migrations"
+	path := "file://../../" + dir
 	t.Setenv("CONFIRM_DOWN", "")
 	if run(c, "down", path) == nil {
 		t.Fatal("unguarded rollback")
 	}
 	t.Setenv("CONFIRM_DOWN", "drop-"+name)
-	files, err := filepath.Glob("../../db/migrations/*.up.sql")
+	files, err := filepath.Glob("../../" + dir + "/*.up.sql")
 	if err != nil || len(files) == 0 {
 		t.Fatal("missing migrations")
 	}
@@ -69,7 +72,7 @@ func isolated(t *testing.T) *pgxpool.Pool {
 			t.Fatal(err)
 		}
 		var exists bool
-		if err := db.QueryRow(ctx, "SELECT to_regclass('public.entries') IS NOT NULL").Scan(&exists); err != nil || exists != (i != len(actions)-2) {
+		if err := db.QueryRow(ctx, "SELECT to_regclass($1) IS NOT NULL", "public."+table).Scan(&exists); err != nil || exists != (i != len(actions)-2) {
 			t.Fatal(action, err)
 		}
 	}

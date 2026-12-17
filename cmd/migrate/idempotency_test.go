@@ -44,7 +44,7 @@ func TestIdempotencyConcurrent(t *testing.T) {
 	for _, scenario := range []string{"A", "B", "C"} {
 		t.Run(scenario, func(t *testing.T) {
 			f := setupTransfers(t, 100, 100, 0)
-			h := w.Handler(f.svc, 4096)
+			h := w.TestHeaderHandler(f.svc, 4096, nil)
 			n := 100
 			if scenario != "A" {
 				n = 2
@@ -111,7 +111,7 @@ func TestIdempotencyConcurrent(t *testing.T) {
 func TestIdempotencyAtomic(t *testing.T) {
 	f := setupTransfers(t, 100, 0)
 	owner := f.wallets[0].OwnerID
-	h := w.Handler(f.svc, 4096)
+	h := w.TestHeaderHandler(f.svc, 4096, nil)
 	req := f.request(0, 1, 10, "pay")
 	post := func(key string, r w.TransferRequest) *httptest.ResponseRecorder {
 		return postMutation(f.ctx, h, owner, "/v1/transfers", key, r)
@@ -215,7 +215,7 @@ func (c *observedCache) Remember(_ context.Context, _ idem.Key, body []byte) {
 func TestIdempotencyCacheTrust(t *testing.T) {
 	f := setupTransfers(t, 10, 0)
 	c := &observedCache{f: f, t: t}
-	h := w.HandlerWithCache(f.svc, 4096, c)
+	h := w.TestHeaderHandler(f.svc, 4096, c)
 	send := func(n l.Amount) *httptest.ResponseRecorder {
 		return postMutation(f.ctx, h, f.wallets[0].OwnerID, "/v1/transfers", "same", f.request(0, 1, n, "trusted"))
 	}

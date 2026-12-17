@@ -121,3 +121,7 @@ SaveMutation. The bound ledger store uses its supplied queries and has no
 pool. Once explicitly uses READ COMMITTED to observe a preceding lock holder
 in a fresh statement. The entire callback is retried on confirmed conflicts.
 Refer to [the durable result schema](IDEMPOTENCY.md).
+
+## Auth persistence
+
+sqlc.auth.yaml reads db/auth/migrations and db/auth/queries and writes internal/auth/authdb. Run make sqlc-auth-generate and make sqlc-auth-check. Auth uses an independent schema_migrations table. make test-auth performs up, repeat up, status, down and reapplication in disposable databases. Manual make auth-migrate-down requires CONFIRM_DOWN=drop-<database> and the down SQL locks users and refuses populated databases. Never run against development data. A refused migration can leave a dirty version requiring inspection.

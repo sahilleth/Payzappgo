@@ -72,3 +72,7 @@ avoids abandoned claims and lease takeover races. Verify every cache hit
 against the retained row to prevent stale responses. Indefinite retention
 costs storage but keeps retries safe beyond Redis eviction. Only successful
 operations consume a key. Rejections can be retried after conditions change.
+
+## Chunk 08
+
+A single lock per user serializes session changes including logout-all. This trades per-user parallelism for a predictable revocation boundary. Reuse commits a durable revocation. Lost refresh responses require sign-in because persisting a recoverable bearer would expand exposure. Offline Ed25519 validation keeps wallet reads independent of auth availability, with residual access until expiry plus skew. Separate databases remove credential access from wallet queries. Local bootstrap privileges still require separation.

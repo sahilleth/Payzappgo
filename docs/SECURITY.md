@@ -1,7 +1,7 @@
 # Local security boundary
 
 Use synthetic data only. The wallet and PostgreSQL default to loopback. HTTP is
-plaintext and unauthenticated. DB_SSLMODE=disable is accepted only for loopback
+plaintext with public probes. DB_SSLMODE=disable is accepted only for loopback
 development and tests. Other deployments require verify-full and a trusted CA.
 Keep .env private (0600). Never share rendered Compose configuration or container
 environment output. Docker administrators can inspect the password. Do not log
@@ -19,7 +19,7 @@ needs CREATEDB and must run only against a dedicated local sandbox. Never grant
 this capability to an application role. Posting triggers protect ordinary SQL
 writes. Schema owners and superusers can disable triggers or drop objects.
 Restrict DDL, schema creation and administrative operations before shared use.
-Owner UUIDs identify wallets but provide no authentication or authorization.
+Only a verified subject authorizes normal wallet operations.
 
 ## Store boundary
 
@@ -43,7 +43,7 @@ ingress configuration must enforce HTTPS, deliberate origin policy and
 production HSTS after HTTPS rollout. Internal mTLS remains planned.
 
 ## Development identity
-Anyone who knows an owner UUID can impersonate that owner locally. Never proxy,
+Only explicit test-header fixtures allow local owner impersonation. Never proxy,
 tunnel or publish the sandbox. Both hosts must be literal loopback addresses
 and the environment must be development or test. Use disposable synthetic
 data. Keep owner IDs, references and financial payloads out of logs. Treat
@@ -53,7 +53,7 @@ ambiguous writes as unresolved and investigate before further action.
 DEV_WALLET_API permits spending pre-existing sandbox balances even with
 SANDBOX_FUNDING off. Only a matching source owner may debit. A destination
 can belong to another owner. Successful sending implies a valid recipient
-wallet and currency. Do not expose this identity selector outside an isolated
+wallet and currency. Do not expose this service outside an isolated
 local sandbox. Avoid recording references in URLs in external access logs.
 
 ## Replay security
@@ -62,4 +62,8 @@ receipts contain owner or wallet identifiers and financial metadata. Restrict
 database, backup, Redis and Docker access. Bind Redis only to loopback and
 choose a private REDIS_PASSWORD for local isolation. Redis contents are
 untrusted. Every hit requires a matching scoped PostgreSQL result and digest.
-Keys provide no authentication. The development owner remains impersonable.
+Keys provide no authentication. JWT verification precedes replay.
+
+## Session threats
+
+See [password and session controls](AUTHENTICATION.md) and [JWT trust boundaries](AUTHORIZATION.md). Registration conflicts reveal email membership. A stolen refresh token can win a race before reuse is detected. Serialize rotation and sign in after response loss. Keep tokens out of URLs, CLI traces, shared shells, logs and source control. Never publish plaintext listeners.

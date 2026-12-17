@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "PayzappGo wallet sandbox",
-    "version": "1.1.0",
-    "description": "Loopback only. Requires DEV_WALLET_API=true in development or test. Disabled business routes return 404. No authentication. Use synthetic data only. Money uses integer JSON tokens without fractions or exponents."
+    "version": "1.2.0",
+    "description": "Loopback only. Requires DEV_WALLET_API=true in development or test. Disabled business routes return 404. Bearer access required before any business operation or idempotency replay. Owner headers forbidden. Offline verification allows issued tokens through expiry plus skew. Use synthetic data only. Money uses integer JSON tokens without fractions or exponents."
   },
   "servers": [
     {
@@ -290,9 +290,6 @@
             "$ref": "#/components/parameters/RequestID"
           },
           {
-            "$ref": "#/components/parameters/Owner"
-          },
-          {
             "$ref": "#/components/parameters/Key"
           }
         ],
@@ -413,9 +410,17 @@
           },
           "504": {
             "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
           }
         },
-        "description": " Required on every POST. A concurrent request waits within its deadline. Completed successes retained indefinitely per owner, operation and key. Matching retries return the same 201 body and IDs with Idempotency-Replayed: true. JSON field order and whitespace are immaterial. Failed attempts roll back and may be tried again. After timeout or COMMIT_UNKNOWN investigate and use the original key and payload only. Never change the business reference to bypass a conflict."
+        "description": " Required on every POST. A concurrent request waits within its deadline. Completed successes retained indefinitely per owner, operation and key. Matching retries return the same 201 body and IDs with Idempotency-Replayed: true. JSON field order and whitespace are immaterial. Failed attempts roll back and may be tried again. After timeout or COMMIT_UNKNOWN investigate and use the original key and payload only. Never change the business reference to bypass a conflict.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "get": {
         "operationId": "listWallets",
@@ -423,9 +428,6 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/RequestID"
-          },
-          {
-            "$ref": "#/components/parameters/Owner"
           }
         ],
         "responses": {
@@ -485,8 +487,16 @@
           },
           "504": {
             "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/v1/wallets/{id}": {
@@ -496,9 +506,6 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/RequestID"
-          },
-          {
-            "$ref": "#/components/parameters/Owner"
           },
           {
             "$ref": "#/components/parameters/ID"
@@ -557,8 +564,16 @@
           },
           "504": {
             "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/v1/wallets/{id}/balance": {
@@ -568,9 +583,6 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/RequestID"
-          },
-          {
-            "$ref": "#/components/parameters/Owner"
           },
           {
             "$ref": "#/components/parameters/ID"
@@ -627,8 +639,16 @@
           },
           "504": {
             "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/v1/wallets/{id}/deposits": {
@@ -638,9 +658,6 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/RequestID"
-          },
-          {
-            "$ref": "#/components/parameters/Owner"
           },
           {
             "$ref": "#/components/parameters/ID"
@@ -766,9 +783,17 @@
           },
           "504": {
             "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
           }
         },
-        "description": " Required on every POST. A concurrent request waits within its deadline. Completed successes retained indefinitely per owner, operation and key. Matching retries return the same 201 body and IDs with Idempotency-Replayed: true. JSON field order and whitespace are immaterial. Failed attempts roll back and may be tried again. After timeout or COMMIT_UNKNOWN investigate and use the original key and payload only. Never change the business reference to bypass a conflict."
+        "description": " Required on every POST. A concurrent request waits within its deadline. Completed successes retained indefinitely per owner, operation and key. Matching retries return the same 201 body and IDs with Idempotency-Replayed: true. JSON field order and whitespace are immaterial. Failed attempts roll back and may be tried again. After timeout or COMMIT_UNKNOWN investigate and use the original key and payload only. Never change the business reference to bypass a conflict.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/v1/wallets/{id}/transactions": {
@@ -778,9 +803,6 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/RequestID"
-          },
-          {
-            "$ref": "#/components/parameters/Owner"
           },
           {
             "$ref": "#/components/parameters/ID"
@@ -874,8 +896,16 @@
           },
           "504": {
             "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/v1/transfers": {
@@ -885,9 +915,6 @@
         "parameters": [
           {
             "$ref": "#/components/parameters/RequestID"
-          },
-          {
-            "$ref": "#/components/parameters/Owner"
           },
           {
             "$ref": "#/components/parameters/Key"
@@ -1026,26 +1053,22 @@
           },
           "504": {
             "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
           }
         },
-        "description": "Development only. Source must match the owner header. Destination may have another owner. References are global across deposits and transfers. After COMMIT_UNKNOWN investigate via wallet history by reference. Never auto-replay. Required on every POST. A concurrent request waits within its deadline. Completed successes retained indefinitely per owner, operation and key. Matching retries return the same 201 body and IDs with Idempotency-Replayed: true. JSON field order and whitespace are immaterial. Failed attempts roll back and may be tried again. After timeout or COMMIT_UNKNOWN investigate and use the original key and payload only. Never change the business reference to bypass a conflict."
+        "description": "Development only. Source must match the verified JWT subject. Destination may have another owner. References are global across deposits and transfers. After COMMIT_UNKNOWN investigate via wallet history by reference. Never auto-replay. Required on every POST. A concurrent request waits within its deadline. Completed successes retained indefinitely per owner, operation and key. Matching retries return the same 201 body and IDs with Idempotency-Replayed: true. JSON field order and whitespace are immaterial. Failed attempts roll back and may be tried again. After timeout or COMMIT_UNKNOWN investigate and use the original key and payload only. Never change the business reference to bypass a conflict.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     }
   },
   "components": {
     "parameters": {
-      "Owner": {
-        "name": "X-Dev-Owner-ID",
-        "in": "header",
-        "required": true,
-        "schema": {
-          "type": "string",
-          "format": "uuid",
-          "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
-        },
-        "example": "8d33afc4-7b8a-4a01-b622-aa5667123e16",
-        "description": "Development selector only. Anyone can supply any owner UUID. No authentication."
-      },
       "ID": {
         "name": "id",
         "in": "path",
@@ -1675,6 +1698,32 @@
             }
           }
         }
+      },
+      "E401": {
+        "description": "AUTH_REQUIRED, INVALID_TOKEN or TOKEN_EXPIRED",
+        "headers": {
+          "X-Request-ID": {
+            "description": "Correlation ID. Never use for identity or replay.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }

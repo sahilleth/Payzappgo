@@ -16,10 +16,9 @@ or persisted. A key provides no identity or authorization.
 | /v1/wallets/{id}/deposits | deposit | wallet UUID, amount, currency, reference |
 | /v1/transfers | transfer | source and destination UUIDs, amount, currency, reference |
 
-The development UUID header is a local selector anyone can impersonate.
-Use synthetic data only. Environment, loopback, identity and route checks
-including the funding toggle precede replay. A verified principal must replace
-this selector at the authentication boundary in Chunk 08. The result lookup
+Verify the JWT before accessing either cache or durable receipts. Scope by subject,
+excluding session and token values so replay survives credential rotation.
+The funding toggle and route checks still precede replay. The result lookup
 uses the validated owner UUID. Wallet ownership is immutable in this schema.
 
 A first success returns 201. A matching retry returns the original status,
@@ -32,7 +31,7 @@ receipt. Query posted history for subsequent activity.
 
 ## Local exercise
 
-From the repository root, set up the private .env using README. Choose a
+Prepare .env using README and complete [auth setup](AUTHENTICATION.md). Choose a
 free loopback port before starting Redis. Override REDIS_PORT in both shells
 if 16379 is occupied. Never stop or flush an unrelated server.
 
