@@ -202,6 +202,7 @@ func Deadline(timeout time.Duration, next http.Handler) http.Handler {
 			w.Header().Del("Content-Length")
 			if dw.mutation {
 				w.Header().Del("Location")
+				w.Header().Del("Idempotency-Replayed")
 				WriteError(w, r, &Error{Uncertain, ctx.Err()})
 			} else {
 				WriteError(w, r, ctx.Err())

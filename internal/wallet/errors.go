@@ -14,6 +14,8 @@ func ledgerError(err error) error {
 	}
 	kind := httpx.Internal
 	switch {
+	case errors.Is(err, ledger.ErrReused):
+		kind = httpx.Reused
 	case errors.Is(err, ledger.ErrCommit):
 		kind = httpx.Uncertain
 	case errors.Is(err, errDisabled):

@@ -9,7 +9,7 @@ caller's UID and networking disabled. Docker may download the image first.
 Generation reads the actual PostgreSQL up migrations. There is no shadow schema.
 The check regenerates into a fresh directory and compares the whole output tree,
 including untracked, missing and surplus files, without changing the working copy.
-Keep all six generated Go files with the SQL change. Never edit them manually.
+Keep all generated Go files with the SQL change. Never edit them manually.
 If a query file is retired, review and remove the obsolete generated file.
 
 | Query source | Generated operations |
@@ -88,7 +88,7 @@ The wrapped driver cause is for controlled diagnostics only.
 
 Never replay an ambiguous write automatically. Reconcile by unique reference
 and check the full journal before deciding what happened. A unique reference
-does not provide request idempotency. Chunk 07 will define replay behavior.
+does not provide request idempotency. See IDEMPOTENCY.md for scoped replay.
 
 ## Verification
 
@@ -114,3 +114,10 @@ PostedPage classifies wallet-transfer lines alongside deposits and reversals.
 The unique reference index remains authoritative. No migration is needed.
 The disposable transfer suite exercises real 40P01 recovery and cancellation
 while blocked. See TRANSFERS.md for the isolation assumptions.
+
+## Migration 3
+db/queries/idempotency.sql generates ClaimMutation, MutationResult and
+SaveMutation. The bound ledger store uses its supplied queries and has no
+pool. Once explicitly uses READ COMMITTED to observe a preceding lock holder
+in a fresh statement. The entire callback is retried on confirmed conflicts.
+Refer to [the durable result schema](IDEMPOTENCY.md).

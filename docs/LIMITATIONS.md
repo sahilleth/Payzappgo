@@ -15,7 +15,7 @@ None identified.
 | 04 | 10 | Medium | Planned | Origin policy and forwarding trust belong at the gateway. Current probes do not enable CORS |
 | 02 | 05 | Medium | Resolved | make smoke-wallet verified six opt-in routes and disabled-mode 404 |
 | 03 | 06 | Medium | Resolved | UUID-ordered LockWallet, post-lock Balance and real PostgreSQL contention tests A–H |
-| 02 | 07 | High | Planned | Request idempotency. Unique references reject duplicates without replaying responses |
+| 02 | 07 | High | Resolved | Migration 3 and TestIdempotencyConcurrent produced one journal and 99 replays. Two-process, restart, outage, TTL and discarded-response cases passed |
 | 02 | 08 | High | Planned | Authentication. Owner UUIDs identify accounts only |
 | 02 | 10 | High | Planned | Authorization. Internal store assumes a trusted caller |
 | 02 | 12 | Medium | Planned | Holds. Current availability equals posted balance |
@@ -38,6 +38,7 @@ None identified.
 
 | Origin | Target | Severity | Status | Evidence and remediation |
 |---|---|---|---|---|
+| 07 | 22 | Medium | Open | Results grow indefinitely. Measure storage, cache latency and lock contention before designing archives with permanent replay evidence. |
 | 03 | 05 | Medium | Resolved | TestWallet posted 100 lines and rejected 101. Complete reads use LIMIT 101 and reject overflow |
 | 04 | 22 | Medium | Open | Body limit middleware buffers bounded input and the decoder reads it again. Profile concurrent memory use and share validated bytes if needed |
 | 02 | 21 | High | Open | Bootstrap role can bypass triggers. Separate application, migration and test privileges before shared use |

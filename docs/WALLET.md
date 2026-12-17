@@ -33,18 +33,20 @@ OWNER=$(uuidgen)
 REF=$(uuidgen)
 H="X-Dev-Owner-ID: $OWNER"
 JSON='Content-Type: application/json'
-ID=$(curl -fsS -H "$H" -H "$JSON" -d '{"name":"Savings","currency":"INR"}' "$BASE" | jq -er .id)
+CREATE_KEY="Idempotency-Key: $(uuidgen)"
+DEPOSIT_KEY="Idempotency-Key: $(uuidgen)"
+ID=$(curl -fsS -H "$H" -H "$JSON" -H "$CREATE_KEY" -d '{"name":"Savings","currency":"INR"}' "$BASE" | jq -er .id)
 curl -fsS -H "$H" "$BASE"
 curl -fsS -H "$H" "$BASE/$ID"
 curl -fsS -H "$H" "$BASE/$ID/balance"
 BODY=$(printf '{"amount":10000,"currency":"INR","reference":"%s"}' "$REF")
-curl -i -H "$H" -H "$JSON" -d "$BODY" "$BASE/$ID/deposits"
+curl -i -H "$H" -H "$JSON" -H "$DEPOSIT_KEY" -d "$BODY" "$BASE/$ID/deposits"
 curl -fsS -H "$H" "$BASE/$ID/balance"
 curl -fsS -H "$H" "$BASE/$ID/transactions?limit=20"
 curl -fsS -H "$H" "$BASE/$ID/transactions?reference=$REF"
 ```
 
-After a confirmed 201, submitting the same deposit again gives 409 and leaves
+After a confirmed 201, submitting the same deposit with a new key gives 409 and leaves
 the balance unchanged. Never automate a second attempt after a timeout or
 ambiguous response. Stop with Ctrl-C, then `make infra-down` in the configured
 shell. The development volume persists.
@@ -128,8 +130,7 @@ reference alone and compare wallet, reference, amount, currency and state.
 An empty array is inconclusive while the write may still be completing.
 Recheck or investigate the journal before taking further action. Never switch
 references to bypass a conflict. Unique references reject duplicates without
-fingerprinting or replaying prior responses. Full idempotency is deferred to
-Chunk 07. If wallet creation is uncertain, list the selected owner's wallets.
+fingerprinting or replaying prior responses. Matching keys replay committed results. If wallet creation is uncertain, list the selected owner's wallets.
 
 The Go ledger accepts at most 100 entries per complete journal. Execute checks
 before creating a draft. AddEntry checks under a journal lock, Reverse checks
@@ -153,3 +154,8 @@ DEV_WALLET_API also enables POST /v1/transfers independently of deposits.
 See [TRANSFERS.md](TRANSFERS.md) for limits, identities and examples.
 Both wallets see type transfer with a shared transaction_id and posting time.
 Use the existing reference filter on the owned wallet to investigate an outcome.
+
+## Mutation identity
+Use the same saved key and body to replay a successful creation or deposit.
+A changed wallet path under the same deposit key conflicts. See
+[IDEMPOTENCY.md](IDEMPOTENCY.md).

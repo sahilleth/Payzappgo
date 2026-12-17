@@ -10,7 +10,7 @@ Episode topics are provisional planning labels. Each chunk requires its own user
 | 04 | Shared configuration, logging, middleware and errors | Complete |
 | 05 | Wallet API, deposits and pagination | Complete |
 | 06 | Concurrent transfers and lock ordering | Complete |
-| 07 | Idempotency and Redis | Pending |
+| 07 | Idempotency and Redis | Complete |
 | 08 | Authentication and token rotation | Pending |
 | 09 | Wallet gRPC and contracts | Pending |
 | 10 | Gateway, ownership and rate limits | Pending |
@@ -133,3 +133,14 @@ OpenAPI validation passed. Each 100-call run posted 50 transfers with 50
 funds rejections. Real 40P01 and 40001 aborts recovered with fresh attempts.
 See [TRANSFERS.md](TRANSFERS.md) for scenarios A–H. Migration 2 remained
 clean and development retained zero accounts, transactions and entries.
+
+## Chunk 07 verification, 2026-12-17
+
+Verified ep07 at 6f4e9c4. Migration 3 passed isolated up, down and reapply.
+Development advanced from clean version 2 to clean version 3 with zero
+financial and result rows. Go, race, sqlc, PostgreSQL, Redis, OpenAPI,
+Compose and all wallet and transfer regression checks passed. Repeated
+100-call tests yielded one original and 99 replays. Two compiled-process
+runs exercised cache loss and HTTP response discard. See
+[scenario results](IDEMPOTENCY.md). Database connection loss during COMMIT
+remains a Chunk 24 exercise.

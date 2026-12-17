@@ -49,7 +49,7 @@ func (s *Store) Posted(ctx context.Context, owner, wallet uuid.UUID, ref string,
 	if limit < 1 || limit > 100 || anchor < 0 {
 		return nil, ErrInvalid
 	}
-	q := db.New(s.pool)
+	q := s.queries()
 	params := db.PostedPageParams{Owner: owner, Wallet: wallet, Ref: ref, Anchor: anchor, Size: int32(limit + 1)}
 	if anchor != 0 {
 		stamp, err := q.HistoryAnchor(ctx, db.HistoryAnchorParams{Owner: owner, Wallet: wallet, Anchor: anchor})

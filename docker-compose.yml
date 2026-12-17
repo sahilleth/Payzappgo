@@ -15,5 +15,30 @@ services:
       interval: 3s
       timeout: 2s
       retries: 15
+  redis:
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-16379}:6379"
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:-}
+    command:
+      - sh
+      - -ec
+      - |
+        umask 077
+        if [ -n "$$REDISCLI_AUTH" ]; then
+          case "$$REDISCLI_AUTH" in *[!A-Za-z0-9_-]*) exit 1;; esac
+          printf 'requirepass "%s"\n' "$$REDISCLI_AUTH" > /tmp/cache.conf
+        else
+          : > /tmp/cache.conf
+        fi
+        chown redis:redis /tmp/cache.conf
+        exec docker-entrypoint.sh redis-server /tmp/cache.conf --save "" --appendonly no --maxmemory 64mb --maxmemory-policy allkeys-lru
+    mem_limit: 192m
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
 volumes:
   pgdata:

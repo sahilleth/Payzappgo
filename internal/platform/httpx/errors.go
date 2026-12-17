@@ -9,6 +9,7 @@ import (
 type Kind string
 
 const (
+	Reused       Kind = "IDEMPOTENCY_KEY_REUSED"
 	Invalid      Kind = "INVALID_REQUEST"
 	Validation   Kind = "VALIDATION_FAILED"
 	Media        Kind = "UNSUPPORTED_MEDIA_TYPE"
@@ -32,6 +33,7 @@ type problem struct {
 }
 
 var catalog = map[Kind]problem{
+	Reused:       {409, "This key was used for a different request."},
 	Invalid:      {400, "The request is invalid."},
 	Validation:   {422, "Validation failed."},
 	Media:        {415, "Expected application/json."},

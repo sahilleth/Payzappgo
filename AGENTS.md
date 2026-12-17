@@ -78,3 +78,12 @@ accounts in immutable UUID order before reading posted balances. Keep transfer
 validation, journal posting and commit inside one database transaction. Run
 make test-transfer, make test-transfer-concurrency and make smoke-transfer.
 Keep deliberate lock cycles inside disposable test databases.
+
+## Durable replay
+Require one validated Idempotency-Key on every wallet POST. Keep the full
+owner and operation scope, immutable v1 fingerprint format and global financial
+references. Claim before account locks, use the bound ledger store and persist
+the receipt before commit. Never publish uncommitted data or trust Redis alone.
+Keep migration 3 receipts indefinitely. Update docs/IDEMPOTENCY.md and OpenAPI.
+Run make test-idempotency, test-idempotency-concurrency, test-redis and
+smoke-idempotency. Use disposable infrastructure for faults and eviction.

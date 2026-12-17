@@ -63,7 +63,7 @@ def wallet(env):
             logs.seek(0)
             text = logs.read()
             assert status == 0 and "server stopped" in text
-            assert all(x not in text for x in (OWNER, PASSWORD, "private-note", "smoke-ref"))
+            assert all(x not in text for x in (OWNER, PASSWORD, "private-note", "smoke-ref", "private-key-"))
             assert any(json.loads(line).get("request_id") == "probe-smoke" for line in text.splitlines())
             print("SIGTERM, log correlation and redaction passed")
 
@@ -71,6 +71,8 @@ def wallet(env):
 def call(path, body=None, owner=OWNER, quiet=False, expect=None, target=None):
     method = "GET" if body is None else "POST"
     headers = {"Content-Type": "application/json", "X-Request-ID": "probe-smoke"}
+    if body is not None:
+        headers["Idempotency-Key"] = str(uuid.uuid4())
     if owner:
         headers["X-Dev-Owner-ID"] = owner
     conn = http.client.HTTPConnection("127.0.0.1", int(target or HTTP_PORT), timeout=5)
@@ -108,6 +110,17 @@ def smoke(cid, env):
                          capture_output=True, timeout=5)
     assert bad.returncode != 0 and b"DEV_WALLET_API" in bad.stderr
     print("production startup refused")
+    if "--idempotency" in sys.argv:
+        redis_port = port()
+        cache = docker("run", "-d", "-p", "127.0.0.1:" + redis_port + ":6379",
+                       "redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2", "redis-server", "--save", "", "--appendonly", "no")
+        try:
+            from smoke_idempotency import exercise
+            return exercise(dict(env, REDIS_ENABLED="true", REDIS_PORT=redis_port,
+                                 IDEMPOTENCY_CACHE_TTL="30s"), cache, sql,
+                            OWNER, wallet, call, docker, port, wait_until)
+        finally:
+            docker("rm", "-f", "-v", cache)
     if "--transfer" in sys.argv:
         return transfers(env, sql)
     with wallet(env):

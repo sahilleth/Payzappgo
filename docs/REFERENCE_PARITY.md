@@ -1,6 +1,6 @@
 # Reference parity
 
-Episodes 01–06 inspected at e72c8be, 28eeb85, 3a0159f, 32b45e6, b0b2c7f and 99d60ba. Later rows use branch history for inventory only.
+Episodes 01–07 inspected at e72c8be, 28eeb85, 3a0159f, 32b45e6, b0b2c7f, 99d60ba and 6f4e9c4. Later rows use branch history for inventory only.
 Statuses are Implemented, Partial, Pending, Not verified and Not applicable.
 Pending indicates work outside the current implementation. Partial means only
 some features exist. No later episode has undergone full source or runtime review.
@@ -9,7 +9,7 @@ some features exist. No later episode has undergone full source or runtime revie
 |---|---|---|
 | ep01 | Go module, wallet port 8081, GET /healthz, signal drain | Implemented |
 | ep01 | PostgreSQL 17, named volume, port, health check | Implemented |
-| ep01 | Compose Redis | Pending |
+| ep01 | Compose Redis | Implemented |
 | ep01 | Compose JetStream | Pending |
 | ep01 | Original module path and fixed container name | Not applicable |
 | Local additions | Readiness, validated settings, pgx pool, tests | Implemented |
@@ -31,7 +31,7 @@ some features exist. No later episode has undergone full source or runtime revie
 | ep06 | Ordered account locks and atomic posting | Implemented |
 | ep06 | Funds errors and bounded retries | Implemented |
 | ep06 | Concurrent spending and conservation tests | Implemented |
-| ep07 | Idempotency and Redis | Pending |
+| ep07 | Idempotency and Redis | Implemented |
 | ep08 | Authentication and token rotation | Pending |
 | ep09 | Wallet gRPC and contracts | Pending |
 | ep10 | Gateway, ownership and rate limits | Pending |
@@ -145,3 +145,23 @@ global reference, a posted receipt and scoped investigation. Its narrower
 row locks match revision updates. The executable keeps three retries after
 the first attempt. Deterministic contention cases, real deadlock injection,
 recipient range checks and two-process tests are detailed in TRANSFERS.md.
+
+## Episode 07
+Local origin/ep07 and the upstream branch match
+6f4e9c4ab08f81b0456c5be5f39379545246c50e. Compared with 99d60ba, 19
+files change. The reference adds migration 3, go-redis v9.23.0, a lazy
+client with short timeouts, handler-level typed JSON fingerprints, a retry
+storm test and PostgreSQL result storage for deposits and transfers.
+Its caller is anonymous. It uses method, path and decoded body, raw keys up
+to 255 bytes, a one-minute claim lease, 24-hour database cleanup and one-hour
+Redis caching. Mismatch returns 422, active claims return 409 and replay
+uses Idempotent-Replayed.
+
+The reference commits financial work and completion together. Its separate
+claim can survive a crash, lease takeover lacks an attempt token, cleanup
+can erase replay evidence and cache hits trust Redis without checking the
+durable row. PayzappGo includes wallet creation, scopes by owner and operation,
+hashes keys, uses 409 for mismatch, waits on a transaction lock and retains
+completed responses indefinitely. Redis is optional and every hit requires
+PostgreSQL verification. The local header is Idempotency-Replayed. See
+[verification and retention](IDEMPOTENCY.md).

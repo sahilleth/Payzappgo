@@ -28,19 +28,19 @@ func (s *Store) CreateSystem(ctx context.Context, name string, c Currency, k Kin
 	if !c.Valid() {
 		return Account{}, ErrCurrency
 	}
-	return account(db.New(s.pool).CreateSystem(ctx, db.CreateSystemParams{Name: name, Currency: string(c), Kind: string(k)}))
+	return account(s.queries().CreateSystem(ctx, db.CreateSystemParams{Name: name, Currency: string(c), Kind: string(k)}))
 }
 func (s *Store) Account(ctx context.Context, id uuid.UUID) (Account, error) {
-	return account(db.New(s.pool).Account(ctx, id))
+	return account(s.queries().Account(ctx, id))
 }
 func (s *Store) Wallet(ctx context.Context, owner uuid.UUID, c Currency) (Account, error) {
 	if !c.Valid() {
 		return Account{}, ErrCurrency
 	}
-	return account(db.New(s.pool).Wallet(ctx, db.WalletParams{Owner: owner, Currency: string(c)}))
+	return account(s.queries().Wallet(ctx, db.WalletParams{Owner: owner, Currency: string(c)}))
 }
 func (s *Store) Wallets(ctx context.Context, owner uuid.UUID) ([]Account, error) {
-	rows, err := db.New(s.pool).Wallets(ctx, owner)
+	rows, err := s.queries().Wallets(ctx, owner)
 	if err != nil {
 		return nil, mapped(err, ErrAccount)
 	}
@@ -54,7 +54,7 @@ func (s *Store) Wallets(ctx context.Context, owner uuid.UUID) ([]Account, error)
 	return out, nil
 }
 func (s *Store) Balance(ctx context.Context, id uuid.UUID) (Balance, error) {
-	return balance(ctx, db.New(s.pool), id)
+	return balance(ctx, s.queries(), id)
 }
 func balance(ctx context.Context, q *db.Queries, id uuid.UUID) (Balance, error) {
 	b, err := q.Balance(ctx, id)
@@ -71,16 +71,16 @@ func (s *Store) Entries(ctx context.Context, id uuid.UUID, before int64, limit i
 	if before < 0 || limit < 1 || limit > 100 {
 		return nil, ErrInvalid
 	}
-	return entries(db.New(s.pool).Entries(ctx, db.EntriesParams{AccountID: id, BeforeID: before, PageSize: limit}))
+	return entries(s.queries().Entries(ctx, db.EntriesParams{AccountID: id, BeforeID: before, PageSize: limit}))
 }
 func (s *Store) History(ctx context.Context, id uuid.UUID, limit int32) ([]Entry, error) {
 	if limit < 1 || limit > 100 {
 		return nil, ErrInvalid
 	}
-	return entries(db.New(s.pool).History(ctx, db.HistoryParams{AccountID: id, PageSize: limit}))
+	return entries(s.queries().History(ctx, db.HistoryParams{AccountID: id, PageSize: limit}))
 }
 func (s *Store) State(ctx context.Context, id uuid.UUID) (State, error) {
-	st, err := db.New(s.pool).State(ctx, id)
+	st, err := s.queries().State(ctx, id)
 	return State(st), mapped(err, ErrJournal)
 }
 
@@ -91,7 +91,7 @@ func draft(ctx context.Context, q *db.Queries, h Header) (db.Transaction, error)
 	return q.Draft(ctx, db.DraftParams{Reference: h.Reference, Description: h.Description, Currency: string(h.Currency)})
 }
 func (s *Store) CreateDraft(ctx context.Context, h Header) (Journal, error) {
-	j, err := draft(ctx, db.New(s.pool), h)
+	j, err := draft(ctx, s.queries(), h)
 	return journal(j), mapped(err, ErrJournal)
 }
 func loadDraft(ctx context.Context, q *db.Queries, id uuid.UUID) (db.Transaction, error) {
@@ -239,7 +239,7 @@ func (s *Store) Journal(ctx context.Context, id uuid.UUID) (Journal, error) {
 	})
 }
 func (s *Store) ByReference(ctx context.Context, ref string) (Journal, error) {
-	j, err := db.New(s.pool).ByReference(ctx, ref)
+	j, err := s.queries().ByReference(ctx, ref)
 	if err != nil {
 		return Journal{}, mapped(err, ErrJournal)
 	}

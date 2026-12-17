@@ -144,7 +144,7 @@ The down command requires explicit confirmation as described in DEPLOYMENT.md.
 All table values are paise. The fixture also checks state snapshots after
 rejections, explicit rollback and concurrent posting. Tests require CREATEDB.
 Full-history aggregation can become expensive. Operational reconciliation,
-authorization, idempotent requests, pending holds and settlement remain future
+authorization, pending holds and settlement remain future
 work. Privileged database administrators can bypass trigger protection.
 
 ## Go persistence
@@ -167,3 +167,9 @@ order until completion. Exact-balance spending is valid. Check destination
 headroom before posting and retain the database range guard. A reversal
 uses an inverse journal subject to the same nonnegative balance rule.
 See [TRANSFERS.md](TRANSFERS.md).
+
+## Durable financial outcomes
+The HTTP mutation lock precedes account locks. The receipt and journal share
+the same transaction including deferred integrity checks. Mutation results
+link to the original journal. A replay never adds entries or changes balances.
+Compensating reversals preserve the original receipt.

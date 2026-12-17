@@ -91,3 +91,11 @@ func TestTransferLimit(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+func TestCacheConfig(t *testing.T) {
+	for k, v := range map[string]string{"REDIS_HOST": "0.0.0.0", "REDIS_PORT": "65536", "REDIS_ENABLED": "1", "REDIS_PASSWORD": "short", "REDIS_DB": "16", "REDIS_DIAL_TIMEOUT": "0s", "REDIS_READ_TIMEOUT": "bad", "REDIS_WRITE_TIMEOUT": "2s", "IDEMPOTENCY_CACHE_TTL": "1ms"} {
+		if _, err := from(map[string]string{k: v}); err == nil {
+			t.Fatal(k)
+		}
+	}
+}

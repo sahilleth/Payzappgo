@@ -51,7 +51,7 @@ func (s *Service) Initialize(ctx context.Context) error {
 }
 
 func (s *Service) Create(ctx context.Context, owner uuid.UUID, name string, c ledger.Currency) (Wallet, error) {
-	if owner == uuid.Nil || !c.Valid() || !utf8.ValidString(name) || strings.TrimSpace(name) != name || name == "" || utf8.RuneCountInString(name) > 80 || strings.IndexFunc(name, unicode.IsControl) >= 0 {
+	if owner == uuid.Nil || !(Create{Name: name, Currency: c}).valid() {
 		return Wallet{}, ledger.ErrInvalid
 	}
 	a, err := s.store.CreateWallet(ctx, owner, name, c)
@@ -102,7 +102,7 @@ func (s *Service) Deposit(ctx context.Context, owner, id uuid.UUID, in Deposit) 
 	if !s.funding {
 		return Transaction{}, errDisabled
 	}
-	if in.Amount <= 0 || in.Amount > MaxDeposit || !in.Currency.Valid() || !reference.MatchString(in.Reference) {
+	if !in.valid() {
 		return Transaction{}, ledger.ErrInvalid
 	}
 	w, err := s.Get(ctx, owner, id)
@@ -180,4 +180,12 @@ func (s *Service) History(ctx context.Context, owner, id uuid.UUID, limit int, t
 		result.Transactions = append(result.Transactions, Transaction{id, p.JournalID, p.Reference, kind, p.Direction, p.Amount, p.Currency, p.PostedAt, ledger.Posted, p.ReversalOf})
 	}
 	return result, nil
+}
+
+func (in Create) valid() bool {
+	name, c := in.Name, in.Currency
+	return c.Valid() && utf8.ValidString(name) && strings.TrimSpace(name) == name && name != "" && utf8.RuneCountInString(name) <= 80 && strings.IndexFunc(name, unicode.IsControl) < 0
+}
+func (in Deposit) valid() bool {
+	return in.Amount > 0 && in.Amount <= MaxDeposit && in.Currency.Valid() && reference.MatchString(in.Reference)
 }

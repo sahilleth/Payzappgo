@@ -11,8 +11,10 @@ import (
 	"github.com/sahilleth/Payzappgo/internal/ledger"
 	"github.com/sahilleth/Payzappgo/internal/platform/config"
 	"github.com/sahilleth/Payzappgo/internal/platform/httpx"
+	"github.com/sahilleth/Payzappgo/internal/platform/idempotency"
 	"github.com/sahilleth/Payzappgo/internal/platform/logging"
 	"github.com/sahilleth/Payzappgo/internal/platform/postgres"
+	"github.com/sahilleth/Payzappgo/internal/platform/redis"
 	"github.com/sahilleth/Payzappgo/internal/wallet"
 )
 
@@ -53,7 +55,16 @@ func run() error {
 		logger.Warn("sandbox initialization deferred")
 	}
 	cancel()
-	api := wallet.Handler(svc, c.MaxBody)
+	var cache idempotency.Cache
+	if c.Redis.Enabled {
+		client := redis.New(c.Redis)
+		defer client.Close()
+		if client.Ping(ctx) != nil {
+			logger.Warn("cache unavailable, using database")
+		}
+		cache = client
+	}
+	api := wallet.HandlerWithCache(svc, c.MaxBody, cache)
 	logger.Warn("development wallet API enabled without authentication")
 	return httpx.Run(ctx, c, logger, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/v1/") {

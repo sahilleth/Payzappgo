@@ -65,3 +65,10 @@ ceiling. Use UUID-ordered FOR NO KEY UPDATE to serialize revision writers while
 permitting entry foreign-key checks. Reuse migration 2 and transaction retries.
 The posted description wallet-transfer identifies these lines for display.
 It confers no access rights.
+
+## Durable replay
+Use transaction-scoped advisory locks and a completed-only table. This
+avoids abandoned claims and lease takeover races. Verify every cache hit
+against the retained row to prevent stale responses. Indefinite retention
+costs storage but keeps retries safe beyond Redis eviction. Only successful
+operations consume a key. Rejections can be retried after conditions change.

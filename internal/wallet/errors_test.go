@@ -12,7 +12,7 @@ import (
 
 func TestLedgerErrors(t *testing.T) {
 	for code, want := range map[ledger.Code]httpx.Kind{
-		ledger.ErrAccount: httpx.Missing, ledger.ErrJournal: httpx.Missing,
+		ledger.ErrReused: httpx.Reused, ledger.ErrAccount: httpx.Missing, ledger.ErrJournal: httpx.Missing,
 		ledger.ErrWallet: httpx.Conflict, ledger.ErrReference: httpx.Conflict,
 		ledger.ErrAmount: httpx.Validation, ledger.ErrCurrency: httpx.Validation,
 		ledger.ErrMismatch: httpx.Validation, ledger.ErrUnbalanced: httpx.Validation,

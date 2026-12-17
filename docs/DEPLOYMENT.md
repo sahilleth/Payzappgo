@@ -25,7 +25,7 @@ No production deployment is provided.
 
 From the project root with the trusted local variables exported, run
 `make migrate-up` and `make migrate-status`. The local runner uses 127.0.0.1,
-DB_PORT (15432 by default) and DB_NAME. Version 2 should report dirty=false.
+DB_PORT (15432 by default) and DB_NAME. Version 3 should report dirty=false.
 A repeated up is safe. If dirty, stop writes and inspect schema, backups and
 database diagnostics before repair. Never force the version blindly.
 
@@ -78,3 +78,16 @@ test-transfer-concurrency with exported local credentials. make smoke-transfer
 builds a race-enabled wallet executable and uses its own temporary PostgreSQL
 container. Rebuild normally with go build -o bin/wallet ./cmd/wallet for
 local use after the race run.
+
+## Local Redis and migration 3
+Check 16379 for existing listeners before make infra-up. If occupied, use
+a free REDIS_PORT in .env and export it. Compose binds to 127.0.0.1 only.
+Set REDIS_ENABLED=true to opt into client caching. REDIS_HOST must be a
+literal loopback IP. REDIS_DB accepts 0–15. REDIS_PASSWORD accepts empty or
+16–128 URL-safe letters, digits, underscores and hyphens. REDIS_DIAL_TIMEOUT,
+REDIS_READ_TIMEOUT and REDIS_WRITE_TIMEOUT each default to 100ms and must
+be positive and at most one second. IDEMPOTENCY_CACHE_TTL defaults to 15m.
+Run make migrate-up and make migrate-status before starting the API.
+Version 3 refuses down on populated results. Use make smoke-idempotency to
+simulate cache interruption without disrupting development. make infra-down
+stops both services and keeps the PostgreSQL volume.

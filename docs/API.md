@@ -26,7 +26,7 @@ flow. No SQL, stack, submitted value or internal cause is returned.
 |---|---|---|
 | 400 | INVALID_REQUEST | Malformed or missing JSON, unknown fields, trailing data |
 | 401 | UNAUTHORIZED | Reserved category |
-| 403 | FORBIDDEN | Reserved category |
+| 403 | FORBIDDEN | Missing development identity or disabled funding |
 | 404 | NOT_FOUND | Unknown path, ErrAccount, ErrJournal |
 | 405 | METHOD_NOT_ALLOWED | Wrong method on a probe. Allow contains GET, HEAD |
 | 409 | CONFLICT | ErrWallet, ErrReference, ErrState, ErrImmutable, ErrReversal, ErrConflict |
@@ -111,3 +111,13 @@ The common transport errors above apply. Investigate 500 COMMIT_UNKNOWN
 through GET /v1/wallets/{id}/transactions?reference=REF using either owned
 wallet. Expect type transfer and transaction_id equal to transfer_id.
 No counterparty identity is included. Never automatically retry.
+
+## Required mutation headers
+Send exactly one Idempotency-Key matching `^[A-Za-z0-9_-]{1,128}$` on
+creation, deposit and transfer. Invalid keys return 400 INVALID_REQUEST.
+A completed key with changed valid inputs returns 409 IDEMPOTENCY_KEY_REUSED.
+A fresh key reusing a business reference still returns 409 CONFLICT.
+Matching retries wait for the transaction, then replay the original 201
+and JSON with Idempotency-Replayed: true. Each attempt gets its own transport
+headers. After COMMIT_UNKNOWN investigate before retrying with the original
+key and body. See [failure semantics](IDEMPOTENCY.md).

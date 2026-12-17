@@ -59,6 +59,7 @@ func TestHTTPValidation(t *testing.T) {
 	} {
 		r := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
 		r.Header.Set(OwnerHeader, tc.owner)
+		r.Header.Set("Idempotency-Key", "test")
 		r.Header.Set("Content-Type", "application/json")
 		w := httptest.NewRecorder()
 		api.ServeHTTP(w, r)
@@ -69,6 +70,7 @@ func TestHTTPValidation(t *testing.T) {
 	for _, raw := range []string{`"amount":1.0`, `"amount":1e2`, `"amount":"1"`, `"amount":true`, `"amount":9223372036854775808`, `"amount":1,"amount":2`, `"amount":1,"Amount":2`, `"amount":1,"\u0061mount":2`, `"amount":1,"currency":"USD"`, `"amount":1,"reference":"x"`, `"amount":1,"account_id":"fake"`} {
 		r := httptest.NewRequest("POST", path+"/deposits", strings.NewReader(`{"reference":"ref","currency":"INR",`+raw+`}`))
 		r.Header.Set(OwnerHeader, owner)
+		r.Header.Set("Idempotency-Key", "test")
 		r.Header.Set("Content-Type", "application/json")
 		w := httptest.NewRecorder()
 		api.ServeHTTP(w, r)
@@ -97,6 +99,7 @@ func TestTransferValidation(t *testing.T) {
 	h := Handler(svc, 1024)
 	for _, body := range []string{`{"amount":0.5}`, `{"amount":9223372036854775808}`, `{"amount":1,"AMOUNT":2}`, `{"source_wallet_id":"x","source_wallet_id":"y"}`, `{}{}`, `{"unknown":1}`, "{}"} {
 		r := httptest.NewRequest("POST", "/v1/transfers", strings.NewReader(body))
+		r.Header.Set("Idempotency-Key", "test")
 		r.Header.Set("Content-Type", "application/json")
 		r.Header.Set(OwnerHeader, owner.String())
 		want := 400
@@ -108,6 +111,23 @@ func TestTransferValidation(t *testing.T) {
 		h.ServeHTTP(res, r)
 		if res.Code != want {
 			t.Fatal(body, res.Code)
+		}
+	}
+}
+
+func TestIdempotencyHeaders(t *testing.T) {
+	h := Handler(New(nil, true), 4096)
+	for _, keys := range [][]string{nil, {""}, {"one", "two"}, {"a:b"}, {strings.Repeat("a", 129)}} {
+		r := httptest.NewRequest("POST", "/v1/wallets", strings.NewReader(`{"name":"demo","currency":"INR"}`))
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set(OwnerHeader, uuid.NewString())
+		for _, v := range keys {
+			r.Header.Add("Idempotency-Key", v)
+		}
+		out := httptest.NewRecorder()
+		h.ServeHTTP(out, r)
+		if out.Code != 400 {
+			t.Fatal(out.Code)
 		}
 	}
 }

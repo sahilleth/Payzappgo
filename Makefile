@@ -1,5 +1,6 @@
 .PHONY: help fmt vet build test test-race test-integration run-wallet infra-up infra-down infra-logs check
 help:
+	@echo "Idempotency: test-idempotency test-idempotency-concurrency test-redis smoke-idempotency"
 	@echo "Wallet: test-wallet smoke-wallet"
 	@echo "Transfers: test-transfer test-transfer-concurrency smoke-transfer"
 	@echo "Persistence: sqlc-generate sqlc-check test-store migrate-create name=example"
@@ -61,3 +62,15 @@ smoke-transfer:
 	go build -race -o bin/wallet ./cmd/wallet
 	go build -o bin/migrate ./cmd/migrate
 	python3 scripts/smoke_wallet.py --transfer
+
+.PHONY: test-idempotency test-idempotency-concurrency test-redis smoke-idempotency
+test-idempotency:
+	go test -race -count=1 -tags=wallet -timeout=90s -v -run '^TestIdem' ./cmd/migrate ./internal/platform/idempotency ./internal/wallet
+test-idempotency-concurrency:
+	go test -race -count=2 -tags=wallet -timeout=90s -v -run '^TestIdempotency' ./cmd/migrate
+test-redis:
+	go test -race -count=1 -tags=redis -timeout=90s -v ./internal/platform/redis
+smoke-idempotency:
+	go build -race -o bin/wallet ./cmd/wallet
+	go build -o bin/migrate ./cmd/migrate
+	python3 -B scripts/smoke_wallet.py --idempotency

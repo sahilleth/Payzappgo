@@ -93,6 +93,20 @@ type Entry struct {
 	CreatedAt     time.Time
 }
 
+// Completed v1 results retained indefinitely. Never expire with Redis.
+type MutationResult struct {
+	OwnerID            uuid.UUID
+	Operation          string
+	KeyDigest          []byte
+	Fingerprint        []byte
+	FingerprintVersion int16
+	StatusCode         int32
+	Payload            []byte
+	JournalID          *uuid.UUID
+	CreatedAt          time.Time
+	CompletedAt        time.Time
+}
+
 type Transaction struct {
 	ID          uuid.UUID
 	Reference   string

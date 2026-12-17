@@ -14,11 +14,14 @@ import (
 
 type Store struct {
 	pool    *pgxpool.Pool
+	bound   *db.Queries
 	retries int
 }
 
 // New accepts zero to disable retries and caps retries at eight.
-func New(pool *pgxpool.Pool, retries int) *Store { return &Store{pool, min(8, max(0, retries))} }
+func New(pool *pgxpool.Pool, retries int) *Store {
+	return &Store{pool: pool, retries: min(8, max(0, retries))}
+}
 
 func backoff(ctx context.Context, i int) error {
 	window := min(5*time.Millisecond<<i, 250*time.Millisecond)
@@ -61,9 +64,15 @@ func commitError(err error) error {
 
 // A callback can run more than once. Only use its supplied queries and no external effects.
 func transact[T any](ctx context.Context, s *Store, fn func(*db.Queries) (T, error)) (T, error) {
+	if s.bound != nil {
+		return fn(s.bound)
+	}
+	return transactWith(ctx, s, pgx.TxOptions{}, fn)
+}
+func transactWith[T any](ctx context.Context, s *Store, opts pgx.TxOptions, fn func(*db.Queries) (T, error)) (T, error) {
 	var result, zero T
 	err := retry(ctx, s.retries, backoff, func() error {
-		tx, err := s.pool.Begin(ctx)
+		tx, err := s.pool.BeginTx(ctx, opts)
 		if err != nil {
 			return mapped(err, ErrStorage)
 		}
@@ -96,4 +105,11 @@ func runAttempt(ctx context.Context, tx pgx.Tx, fn func(*db.Queries) error) erro
 		return err
 	}
 	return nil
+}
+
+func (s *Store) queries() *db.Queries {
+	if s.bound != nil {
+		return s.bound
+	}
+	return db.New(s.pool)
 }

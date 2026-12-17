@@ -47,6 +47,14 @@ func (h handler) transfer(w http.ResponseWriter, r *http.Request, owner, _ uuid.
 	if err := httpx.DecodeJSON(w, r, &in, h.max); err != nil {
 		return nil, err
 	}
-	httpx.MarkMutation(w)
-	return h.svc.Transfer(r.Context(), owner, in)
+	from, ok := identifier(in.Source)
+	to, valid := identifier(in.Destination)
+	if !ok || !valid || from == to || in.Amount <= 0 || in.Amount > MaxTransfer || !in.Currency.Valid() || !reference.MatchString(in.Reference) {
+		return nil, ledger.ErrInvalid
+	}
+	in.Source, in.Destination = from.String(), to.String()
+	return h.mutate(w, r, owner, uuid.Nil, "transfer", in, func(s *Service) (any, *uuid.UUID, error) {
+		t, err := s.Transfer(r.Context(), owner, in)
+		return t, &t.ID, err
+	})
 }

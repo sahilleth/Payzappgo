@@ -23,3 +23,7 @@ notice. Copyright (c) 2026 dev-marker.
 The wallet transfer, ordered locking and concurrent spending test designs
 draw on payments Episode 06 (99d60ba450aac43adee32e1a67c8b8cbf902c1b7)
 under the same MIT notice. Copyright (c) 2026 dev-marker.
+
+The durable replay and optional Redis integration draw on payments Episode 07
+(6f4e9c4ab08f81b0456c5be5f39379545246c50e) under the same MIT notice.
+Copyright (c) 2026 dev-marker. The go-redis client retains its upstream license.

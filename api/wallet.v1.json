@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "PayzappGo wallet sandbox",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Loopback only. Requires DEV_WALLET_API=true in development or test. Disabled business routes return 404. No authentication. Use synthetic data only. Money uses integer JSON tokens without fractions or exponents."
   },
   "servers": [
@@ -291,6 +291,9 @@
           },
           {
             "$ref": "#/components/parameters/Owner"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
           }
         ],
         "requestBody": {
@@ -322,6 +325,13 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Idempotency-Replayed": {
+                "description": "Present only on durable replay. Transport request IDs remain per attempt.",
+                "schema": {
+                  "type": "boolean"
+                },
+                "example": true
               }
             },
             "content": {
@@ -340,7 +350,23 @@
             }
           },
           "400": {
-            "$ref": "#/components/responses/E400"
+            "description": "INVALID_REQUEST for a missing, repeated or invalid Idempotency-Key or invalid JSON.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "403": {
             "$ref": "#/components/responses/E403"
@@ -352,7 +378,23 @@
             "$ref": "#/components/responses/E405"
           },
           "409": {
-            "$ref": "#/components/responses/E409"
+            "description": "IDEMPOTENCY_KEY_REUSED for different semantic input under a completed key, or CONFLICT for business uniqueness or exhausted retries.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "413": {
             "$ref": "#/components/responses/E413"
@@ -372,7 +414,8 @@
           "504": {
             "$ref": "#/components/responses/E504"
           }
-        }
+        },
+        "description": " Required on every POST. A concurrent request waits within its deadline. Completed successes retained indefinitely per owner, operation and key. Matching retries return the same 201 body and IDs with Idempotency-Replayed: true. JSON field order and whitespace are immaterial. Failed attempts roll back and may be tried again. After timeout or COMMIT_UNKNOWN investigate and use the original key and payload only. Never change the business reference to bypass a conflict."
       },
       "get": {
         "operationId": "listWallets",
@@ -591,7 +634,7 @@
     "/v1/wallets/{id}/deposits": {
       "post": {
         "operationId": "deposit",
-        "summary": "Simulate funding with SANDBOX_FUNDING=true. Use a unique global reference. No real settlement or replay.",
+        "summary": "Simulate funding with SANDBOX_FUNDING=true. Use a unique global reference. No real settlement.",
         "parameters": [
           {
             "$ref": "#/components/parameters/RequestID"
@@ -601,6 +644,9 @@
           },
           {
             "$ref": "#/components/parameters/ID"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
           }
         ],
         "requestBody": {
@@ -620,7 +666,7 @@
         },
         "responses": {
           "201": {
-            "description": "Simulate funding with SANDBOX_FUNDING=true. Use a unique global reference. No real settlement or replay.",
+            "description": "Simulate funding with SANDBOX_FUNDING=true. Use a unique global reference. No real settlement.",
             "headers": {
               "X-Request-ID": {
                 "description": "Correlation ID. Never use for identity or replay.",
@@ -628,6 +674,13 @@
                   "type": "string",
                   "pattern": "^[a-zA-Z0-9_-]{1,64}$"
                 }
+              },
+              "Idempotency-Replayed": {
+                "description": "Present only on durable replay. Transport request IDs remain per attempt.",
+                "schema": {
+                  "type": "boolean"
+                },
+                "example": true
               }
             },
             "content": {
@@ -650,7 +703,23 @@
             }
           },
           "400": {
-            "$ref": "#/components/responses/E400"
+            "description": "INVALID_REQUEST for a missing, repeated or invalid Idempotency-Key or invalid JSON.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "403": {
             "$ref": "#/components/responses/E403"
@@ -662,7 +731,23 @@
             "$ref": "#/components/responses/E405"
           },
           "409": {
-            "$ref": "#/components/responses/E409"
+            "description": "IDEMPOTENCY_KEY_REUSED for different semantic input under a completed key, or CONFLICT for business uniqueness or exhausted retries.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "413": {
             "$ref": "#/components/responses/E413"
@@ -682,7 +767,8 @@
           "504": {
             "$ref": "#/components/responses/E504"
           }
-        }
+        },
+        "description": " Required on every POST. A concurrent request waits within its deadline. Completed successes retained indefinitely per owner, operation and key. Matching retries return the same 201 body and IDs with Idempotency-Replayed: true. JSON field order and whitespace are immaterial. Failed attempts roll back and may be tried again. After timeout or COMMIT_UNKNOWN investigate and use the original key and payload only. Never change the business reference to bypass a conflict."
       }
     },
     "/v1/wallets/{id}/transactions": {
@@ -802,6 +888,9 @@
           },
           {
             "$ref": "#/components/parameters/Owner"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
           }
         ],
         "requestBody": {
@@ -831,6 +920,13 @@
                   "type": "string",
                   "pattern": "^[a-zA-Z0-9_-]{1,64}$"
                 }
+              },
+              "Idempotency-Replayed": {
+                "description": "Present only on durable replay. Transport request IDs remain per attempt.",
+                "schema": {
+                  "type": "boolean"
+                },
+                "example": true
               }
             },
             "content": {
@@ -851,7 +947,23 @@
             }
           },
           "400": {
-            "$ref": "#/components/responses/E400"
+            "description": "INVALID_REQUEST for a missing, repeated or invalid Idempotency-Key or invalid JSON.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "403": {
             "$ref": "#/components/responses/E403"
@@ -863,7 +975,7 @@
             "$ref": "#/components/responses/E405"
           },
           "409": {
-            "description": "CONFLICT including duplicate global reference or exhausted transaction retries",
+            "description": "IDEMPOTENCY_KEY_REUSED for different semantic input under a completed key, or CONFLICT for business uniqueness or exhausted retries.",
             "headers": {
               "X-Request-ID": {
                 "description": "Correlation ID. Never use for identity or replay.",
@@ -916,7 +1028,7 @@
             "$ref": "#/components/responses/E504"
           }
         },
-        "description": "Development only. Source must match the owner header. Destination may have another owner. References are global across deposits and transfers. After COMMIT_UNKNOWN investigate via wallet history by reference. Never auto-replay."
+        "description": "Development only. Source must match the owner header. Destination may have another owner. References are global across deposits and transfers. After COMMIT_UNKNOWN investigate via wallet history by reference. Never auto-replay. Required on every POST. A concurrent request waits within its deadline. Completed successes retained indefinitely per owner, operation and key. Matching retries return the same 201 body and IDs with Idempotency-Replayed: true. JSON field order and whitespace are immaterial. Failed attempts roll back and may be tried again. After timeout or COMMIT_UNKNOWN investigate and use the original key and payload only. Never change the business reference to bypass a conflict."
       }
     }
   },
@@ -953,6 +1065,19 @@
           "pattern": "^[a-zA-Z0-9_-]{1,64}$"
         },
         "description": "Optional. Invalid or duplicate values are replaced."
+      },
+      "Key": {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+        },
+        "example": "7acdec64-1b21-4c69-a909-f3f59649aa3c",
+        "description": "Send one random key per logical mutation. Retry the example with exactly the same key, owner, path and body. Store independently from business references."
       }
     },
     "schemas": {

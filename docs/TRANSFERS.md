@@ -30,13 +30,17 @@ BASE=http://127.0.0.1:8081/v1
 S="X-Dev-Owner-ID: $(uuidgen)"
 R="X-Dev-Owner-ID: $(uuidgen)"
 JSON='Content-Type: application/json'
-A=$(curl -fsS -H "$S" -H "$JSON" -d '{"name":"Sender","currency":"INR"}' "$BASE/wallets" | jq -er .id)
-B=$(curl -fsS -H "$R" -H "$JSON" -d '{"name":"Recipient","currency":"INR"}' "$BASE/wallets" | jq -er .id)
+A_KEY="Idempotency-Key: $(uuidgen)"
+B_KEY="Idempotency-Key: $(uuidgen)"
+A=$(curl -fsS -H "$S" -H "$JSON" -H "$A_KEY" -d '{"name":"Sender","currency":"INR"}' "$BASE/wallets" | jq -er .id)
+B=$(curl -fsS -H "$R" -H "$JSON" -H "$B_KEY" -d '{"name":"Recipient","currency":"INR"}' "$BASE/wallets" | jq -er .id)
 FUND=$(uuidgen)
+FUND_KEY="Idempotency-Key: $(uuidgen)"
+TRANSFER_KEY="Idempotency-Key: $(uuidgen)"
 REF=$(uuidgen)
-curl -fsS -H "$S" -H "$JSON" -d "$(printf '{"reference":"%s","amount":30000,"currency":"INR"}' "$FUND")" "$BASE/wallets/$A/deposits"
+curl -fsS -H "$S" -H "$JSON" -H "$FUND_KEY" -d "$(printf '{"reference":"%s","amount":30000,"currency":"INR"}' "$FUND")" "$BASE/wallets/$A/deposits"
 BODY=$(printf '{"source_wallet_id":"%s","destination_wallet_id":"%s","amount":25000,"currency":"INR","reference":"%s"}' "$A" "$B" "$REF")
-curl -i -H "$S" -H "$JSON" -d "$BODY" "$BASE/transfers"
+curl -i -H "$S" -H "$JSON" -H "$TRANSFER_KEY" -d "$BODY" "$BASE/transfers"
 curl -fsS -H "$S" "$BASE/wallets/$A/balance"
 curl -fsS -H "$R" "$BASE/wallets/$B/balance"
 curl -fsS -H "$S" "$BASE/wallets/$A/transactions?reference=$REF"
@@ -152,3 +156,8 @@ TestTransferConcurrentSerialization holds a revision update until a
 repeatable-read transfer blocks. Committing the update forced one 40001
 on the lock. The fresh attempt posted the same reference once, moving
 5 units from 10/0 to 5/5. Repeated race-enabled runs passed.
+
+## Durable keys
+Reuse TRANSFER_KEY and BODY together for outcome resolution. A new key
+colliding with an existing financial reference remains a conflict. See
+[IDEMPOTENCY.md](IDEMPOTENCY.md).

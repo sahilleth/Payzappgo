@@ -39,7 +39,7 @@ make test-ledger
 Use Ctrl-C to stop the wallet and `make infra-down` to remove containers while
 keeping the database volume. Run `make help` for individual checks.
 
-The current stack is Go net/http, slog, pgxpool and PostgreSQL 17.
+The current stack is Go net/http, slog, pgxpool, PostgreSQL 17 and optional Redis 8.
 See [architecture](docs/ARCHITECTURE.md), [deployment](docs/DEPLOYMENT.md),
 [API](docs/API.md), [security](docs/SECURITY.md) and [progress](docs/PROGRESS.md).
 Adapted from [payments](https://www.fiston.dev/code/payments.git) under MIT.
@@ -72,3 +72,12 @@ coverage and make smoke-wallet with Python 3 and Docker for disposable HTTP test
 Use [the transfer walkthrough](docs/TRANSFERS.md) to move synthetic INR or USD
 between customer wallets. Run make smoke-transfer for an isolated two-process
 test. DEV_WALLET_API enables spending even when sandbox deposits are off.
+
+## Required mutation keys
+Every wallet POST requires Idempotency-Key, including creation. Use a random
+UUID per intent and preserve it across retries with the original payload.
+Run make migrate-up before enabling business routes. PostgreSQL migration 3
+keeps the receipt and financial operation atomic even with Redis disabled.
+Compose starts a Redis 8 cache on 127.0.0.1:16379. Set REDIS_ENABLED=true
+to use it. See [replay and recovery](docs/IDEMPOTENCY.md) and run
+make smoke-idempotency for the two-process disposable demonstration.

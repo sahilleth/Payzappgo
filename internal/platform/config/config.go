@@ -12,7 +12,14 @@ import (
 	"time"
 )
 
+type Redis struct {
+	Enabled                bool
+	Address, Password      string
+	DB                     int
+	Dial, Read, Write, TTL time.Duration
+}
 type Config struct {
+	Redis                     Redis
 	WalletAPI, Funding        bool
 	MaxTransfer               int
 	Name, Env, Address        string
@@ -140,6 +147,15 @@ func load(lookup func(string) (string, bool)) (Config, error) {
 		check(ip.IsLoopback(), "DEV_WALLET_API requires a literal loopback DB_HOST")
 	}
 	c.DB = db
+	rh := host("REDIS_HOST")
+	rc := Redis{Enabled: flag("REDIS_ENABLED"), Address: net.JoinHostPort(rh, strconv.Itoa(number("REDIS_PORT", "16379", 65535))), Password: get("REDIS_PASSWORD", ""), Dial: duration("REDIS_DIAL_TIMEOUT", "100ms"), Read: duration("REDIS_READ_TIMEOUT", "100ms"), Write: duration("REDIS_WRITE_TIMEOUT", "100ms"), TTL: duration("IDEMPOTENCY_CACHE_TTL", "15m")}
+	rc.DB, err = strconv.Atoi(get("REDIS_DB", "0"))
+	check(err == nil && rc.DB >= 0 && rc.DB <= 15, "REDIS_DB must be 0 to 15")
+	check(net.ParseIP(rh).IsLoopback(), "REDIS_HOST must be a loopback IP")
+	check(rc.TTL >= time.Second && rc.TTL <= 24*time.Hour, "IDEMPOTENCY_CACHE_TTL must be 1s to 24h")
+	check(max(rc.Dial, rc.Read, rc.Write) <= time.Second, "Redis timeouts cannot exceed 1s")
+	check(rc.Password == "" || regexp.MustCompile(`^[A-Za-z0-9_-]{16,128}$`).MatchString(rc.Password), "REDIS_PASSWORD must be empty or 16 to 128 URL-safe characters")
+	c.Redis = rc
 	if len(errs) > 0 {
 		return Config{}, errors.Join(errs...)
 	}

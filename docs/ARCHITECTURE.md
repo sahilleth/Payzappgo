@@ -17,7 +17,7 @@ enforce posting. See [the ledger ER diagram](LEDGER.md#schema).
 The REST gateway will route authenticated requests. Auth will manage identities
 and JWTs. Wallet will add holds. Transfer will coordinate
 sagas. Notification and webhook will consume events for independent deliveries.
-Planned infrastructure includes Redis, gRPC/Protobuf, a transactional outbox,
+Planned infrastructure includes gRPC/Protobuf, a transactional outbox,
 NATS JetStream, OpenTelemetry, Prometheus, Grafana, Jaeger, k6, GitHub Actions,
 Kubernetes and Helm. See REFERENCE_PARITY.md for scope.
 
@@ -47,3 +47,10 @@ The wallet process serves POST /v1/transfers through internal/wallet and
 internal/ledger. The transfer ID is the journal ID. One PostgreSQL transaction
 coordinates both liabilities. The planned distributed transfer service remains
 future work. See [lock ordering and recovery](TRANSFERS.md).
+
+## Durable mutations
+The wallet handler validates owner, route and typed input. The idempotency
+package derives scoped identities. Ledger.Once serializes competing attempts
+in PostgreSQL and binds the wallet service to the current transaction.
+Only committed results enter the optional Redis cache. PostgreSQL verifies
+every replay. See [IDEMPOTENCY.md](IDEMPOTENCY.md).

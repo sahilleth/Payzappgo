@@ -1,6 +1,7 @@
 package wallet
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -10,6 +11,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/sahilleth/Payzappgo/internal/ledger"
 	"github.com/sahilleth/Payzappgo/internal/platform/httpx"
+	idem "github.com/sahilleth/Payzappgo/internal/platform/idempotency"
 )
 
 const OwnerHeader = "X-Dev-Owner-ID"
@@ -22,14 +24,18 @@ func identifier(v string) (uuid.UUID, bool) {
 }
 
 type handler struct {
-	svc *Service
-	max int64
+	svc   *Service
+	max   int64
+	cache idem.Cache
 }
 type operation func(http.ResponseWriter, *http.Request, uuid.UUID, uuid.UUID) (any, error)
 
 // Handler is mounted only after loopback and environment validation.
 func Handler(s *Service, max int64) http.Handler {
-	h := handler{s, max}
+	return HandlerWithCache(s, max, nil)
+}
+func HandlerWithCache(s *Service, max int64, cache idem.Cache) http.Handler {
+	h := handler{s, max, cache}
 	mux := http.NewServeMux()
 	register := func(pattern string, get, post operation) {
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
@@ -76,6 +82,9 @@ func Handler(s *Service, max int64) http.Handler {
 				httpx.WriteError(w, r, err)
 				return
 			}
+			if receipt, ok := result.(idem.Result); ok {
+				status, result = receipt.Status, json.RawMessage(receipt.Body)
+			}
 			httpx.WriteJSON(w, r, status, result)
 		})
 	}
@@ -96,12 +105,13 @@ func (h handler) create(w http.ResponseWriter, r *http.Request, owner, _ uuid.UU
 	if err := httpx.DecodeJSON(w, r, &in, h.max); err != nil {
 		return nil, err
 	}
-	httpx.MarkMutation(w)
-	a, err := h.svc.Create(r.Context(), owner, in.Name, in.Currency)
-	if err == nil {
-		w.Header().Set("Location", "/v1/wallets/"+a.ID.String())
+	if !in.valid() {
+		return nil, ledger.ErrInvalid
 	}
-	return a, err
+	return h.mutate(w, r, owner, uuid.Nil, "create", in, func(s *Service) (any, *uuid.UUID, error) {
+		a, err := s.Create(r.Context(), owner, in.Name, in.Currency)
+		return a, nil, err
+	})
 }
 func (h handler) list(_ http.ResponseWriter, r *http.Request, owner, _ uuid.UUID) (any, error) {
 	wallets, err := h.svc.List(r.Context(), owner)
@@ -121,8 +131,13 @@ func (h handler) deposit(w http.ResponseWriter, r *http.Request, owner, id uuid.
 	if err := httpx.DecodeJSON(w, r, &in, h.max); err != nil {
 		return nil, err
 	}
-	httpx.MarkMutation(w)
-	return h.svc.Deposit(r.Context(), owner, id, in)
+	if !in.valid() {
+		return nil, ledger.ErrInvalid
+	}
+	return h.mutate(w, r, owner, id, "deposit", in, func(s *Service) (any, *uuid.UUID, error) {
+		t, err := s.Deposit(r.Context(), owner, id, in)
+		return t, &t.JournalID, err
+	})
 }
 func (h handler) history(_ http.ResponseWriter, r *http.Request, owner, id uuid.UUID) (any, error) {
 	q, err := url.ParseQuery(r.URL.RawQuery)
@@ -145,4 +160,31 @@ func (h handler) history(_ http.ResponseWriter, r *http.Request, owner, id uuid.
 		return nil, ledger.ErrInvalid
 	}
 	return h.svc.History(r.Context(), owner, id, limit, q.Get("cursor"), q.Get("reference"))
+}
+
+func (h handler) mutate(w http.ResponseWriter, r *http.Request, owner, id uuid.UUID, op string, in any, work func(*Service) (any, *uuid.UUID, error)) (any, error) {
+	k, err := idem.New(owner, op, id, r.Header.Values(idem.Header), in)
+	if err != nil {
+		return nil, &httpx.Error{Kind: httpx.Invalid}
+	}
+	httpx.MarkMutation(w)
+	result, err := h.svc.store.Once(r.Context(), k, h.cache, func(tx *ledger.Store) (any, *uuid.UUID, error) {
+		svc := NewWithLimit(tx, h.svc.funding, h.svc.maxTransfer)
+		svc.initialized.Store(h.svc.initialized.Load())
+		return work(svc)
+	})
+	if err != nil {
+		return nil, err
+	}
+	if op == "create" {
+		var a Wallet
+		if json.Unmarshal(result.Body, &a) != nil || a.ID == uuid.Nil {
+			return nil, ledger.ErrStorage
+		}
+		w.Header().Set("Location", "/v1/wallets/"+a.ID.String())
+	}
+	if result.Replayed {
+		w.Header().Set(idem.ReplayHeader, "true")
+	}
+	return result, nil
 }

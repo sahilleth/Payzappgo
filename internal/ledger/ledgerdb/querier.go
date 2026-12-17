@@ -16,6 +16,7 @@ type Querier interface {
 	AddLine(ctx context.Context, arg AddLineParams) (Entry, error)
 	Balance(ctx context.Context, accountID uuid.UUID) (BalanceRow, error)
 	ByReference(ctx context.Context, reference string) (Transaction, error)
+	ClaimMutation(ctx context.Context, scope int64) error
 	CopyInverse(ctx context.Context, arg CopyInverseParams) error
 	CreateSystem(ctx context.Context, arg CreateSystemParams) (Account, error)
 	CreateWallet(ctx context.Context, arg CreateWalletParams) (Account, error)
@@ -30,9 +31,11 @@ type Querier interface {
 	LockJournal(ctx context.Context, id uuid.UUID) (Transaction, error)
 	// Match the posting trigger's revision update lock mode, compatible with FK key shares.
 	LockWallet(ctx context.Context, id uuid.UUID) (Account, error)
+	MutationResult(ctx context.Context, arg MutationResultParams) (MutationResultRow, error)
 	Post(ctx context.Context, id uuid.UUID) (Transaction, error)
 	PostedPage(ctx context.Context, arg PostedPageParams) ([]PostedPageRow, error)
 	Reversal(ctx context.Context, arg ReversalParams) (Transaction, error)
+	SaveMutation(ctx context.Context, arg SaveMutationParams) error
 	State(ctx context.Context, id uuid.UUID) (string, error)
 	Void(ctx context.Context, id uuid.UUID) (Transaction, error)
 	Wallet(ctx context.Context, arg WalletParams) (Account, error)

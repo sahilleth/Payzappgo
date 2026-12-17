@@ -55,3 +55,11 @@ SANDBOX_FUNDING off. Only a matching source owner may debit. A destination
 can belong to another owner. Successful sending implies a valid recipient
 wallet and currency. Do not expose this identity selector outside an isolated
 local sandbox. Avoid recording references in URLs in external access logs.
+
+## Replay security
+Do not log keys, cache bytes, fingerprints or submitted headers. Retained
+receipts contain owner or wallet identifiers and financial metadata. Restrict
+database, backup, Redis and Docker access. Bind Redis only to loopback and
+choose a private REDIS_PASSWORD for local isolation. Redis contents are
+untrusted. Every hit requires a matching scoped PostgreSQL result and digest.
+Keys provide no authentication. The development owner remains impersonable.
