@@ -87,3 +87,7 @@ The following counts come from disposable PostgreSQL tables. Active means an unc
 | H | 28 unknown logins, 20 rejected and 8 throttled after restart | 2 | 6 | 10 | 4 | 1 | 5 |
 
 The health probe succeeded during H. A separate cancellation test occupied two permits and canceled 12 waiters. An extra one-second access token expired before replay and returned TOKEN_EXPIRED. The final SQL snapshot contained two users, seven sessions, eleven token digests, four consumed tokens, two active tokens and five revoked sessions. See [financial results](AUTHORIZATION.md).
+
+## Shared RPC session state
+
+[AuthService](GRPC.md) calls the same Service as HTTP. The process shares hashing admission and the fixed login budget. Concurrent use of one refresh credential across transports consumed it once and revoked the winning successor's family. Serialize rotation across all clients. Reauthenticate after an ambiguous response.

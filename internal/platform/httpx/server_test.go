@@ -31,7 +31,7 @@ func TestDrain(t *testing.T) {
 	done := make(chan error, 1)
 	c := config.Config{Shutdown: 3 * time.Second, Request: 2 * time.Second, MaxBody: 10}
 	go func() {
-		done <- serve(ctx, c, slog.New(slog.NewTextHandler(io.Discard, nil)), http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		done <- Serve(ctx, c, slog.New(slog.NewTextHandler(io.Discard, nil)), http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			close(started)
 			select {
 			case <-release:

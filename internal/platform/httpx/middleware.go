@@ -23,12 +23,7 @@ func RequestIDFrom(ctx context.Context) string { return logging.ID(ctx) }
 func RequestID(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ids := r.Header.Values(RequestIDHeader)
-		var id string
-		if len(ids) == 1 && safeID.MatchString(ids[0]) {
-			id = ids[0]
-		} else {
-			id = uuid.NewString()
-		}
+		id := CorrelationID(ids)
 		w.Header().Set(RequestIDHeader, id)
 		next.ServeHTTP(w, r.WithContext(logging.WithID(r.Context(), id)))
 	})
@@ -228,4 +223,14 @@ func Limit(max int64, next http.Handler) http.Handler {
 
 func Stack(c config.Config, log *slog.Logger, next http.Handler) http.Handler {
 	return RequestID(Security(AccessLog(log, Recover(log, Deadline(c.Request, Limit(c.MaxBody, next))))))
+}
+
+func CorrelationID(ids []string) string {
+	var id string
+	if len(ids) == 1 && safeID.MatchString(ids[0]) {
+		id = ids[0]
+	} else {
+		id = uuid.NewString()
+	}
+	return id
 }

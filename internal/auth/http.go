@@ -31,7 +31,7 @@ func (b *loginBudget) allow(now time.Time) bool {
 }
 
 func Handler(s *Service, v authn.Verifier, probes http.Handler) http.Handler {
-	var budget loginBudget
+
 	mux := http.NewServeMux()
 	mux.Handle("/", probes)
 	for _, name := range []string{"register", "login", "refresh", "logout", "logout-all", "me"} {
@@ -61,10 +61,6 @@ func Handler(s *Service, v authn.Verifier, probes http.Handler) http.Handler {
 					Password string `json:"password"`
 				}
 				if err = x.DecodeJSON(w, r, &in, 8192); err != nil {
-					break
-				}
-				if name == "login" && !budget.allow(time.Now()) {
-					err = problem(x.Limited)
 					break
 				}
 				x.MarkMutation(w)

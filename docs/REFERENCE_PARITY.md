@@ -1,6 +1,6 @@
 # Reference parity
 
-Episodes 01–08 inspected at e72c8be, 28eeb85, 3a0159f, 32b45e6, b0b2c7f, 99d60ba, 6f4e9c4 and b0bfb00. Later rows use branch history for inventory only.
+Episodes 01–09 inspected at e72c8be, 28eeb85, 3a0159f, 32b45e6, b0b2c7f, 99d60ba, 6f4e9c4, b0bfb00 and 4fe2802. Later rows use branch history for inventory only.
 Statuses are Implemented, Partial, Pending, Not verified and Not applicable.
 Pending indicates work outside the current implementation. Partial means only
 some features exist. No later episode has undergone full source or runtime review.
@@ -33,7 +33,7 @@ some features exist. No later episode has undergone full source or runtime revie
 | ep06 | Concurrent spending and conservation tests | Implemented |
 | ep07 | Idempotency and Redis | Implemented |
 | ep08 | Authentication and token rotation | Implemented |
-| ep09 | Wallet gRPC and contracts | Pending |
+| ep09 | Wallet gRPC and contracts | Implemented |
 | ep10 | Gateway, ownership and rate limits | Pending |
 | ep11 | JetStream, outbox and durable consumption | Pending |
 | ep12 | Transfer sagas, holds and compensation | Pending |
@@ -171,3 +171,21 @@ PostgreSQL verification. The local header is Idempotency-Replayed. See
 Local origin/ep08 and remote ep08 both resolved to b0bfb000c09a00634e8c6677d5a1b1fbb2818fa7. The ep07 comparison touched 28 files (+1478/−12). The standalone reference adds registration, login with dummy verification, EdDSA issuance, JWT profile, opaque-token logout and refresh. Its two migrations store users and hashed refresh tokens with family, parent, rotation and revocation fields. Refresh locks the token and commits family revocation on reuse. Tests cover passwords, access tokens, login, rotation and reuse. The diff leaves wallet routes unprotected.
 
 PayzappGo implements those capabilities with deliberate contract differences. Logout uses a verified session, logout-all is additional, and a separate family row fixes absolute expiry. User-first locks coordinate multiple processes. Auth migration 1 adds token lineage and events. We use two Argon2 lanes instead of four, a 256-byte ceiling instead of 128 runes, pinned audience and key ID, and JWT checks before wallet replay. The reference pins jwt v5.3.1 and x/crypto v0.59.0. Our tested versions are v5.4.0 and v0.62.0. Both designs require protection against stolen bearer credentials.
+
+## Episode 09
+
+Read-only local and remote origin/ep09 both resolved to 4fe2802e759c11276159f329d7c0250b9525a863. The ep08 comparison covers 18 files (+1711/−17). The reference has proto/wallet/v1, generated gen/wallet/v1, Buf v2 STANDARD lint and FILE breaking policy. Unary GetWallet, GetBalance and Transfer use int64 minor units and timestamps. Generated Go stubs use grpc-go v1.85.0, Protobuf v1.36.12 and protoc-gen-go-grpc v1.6.2.
+
+The reference runs HTTP and gRPC in cmd/wallet, optionally exposes reflection and shuts down health before draining both listeners. Interceptors handle request IDs, logs, recovery, status details and Bearer metadata. It allows public services by name. The client uses plaintext, round robin, caller-aware deadlines and up to three attempts on selected statuses. Its transfer key is a request field and its fingerprint includes the RPC method and deterministic Protobuf bytes. Tests use bufconn for authentication, health, status and replay.
+
+| Capability | Status | PayzappGo choice |
+|---|---|---|
+| Three reference wallet calls | Implemented | Namespaced v1 with metadata keys and shared REST input |
+| Auth and other wallet operations | Implemented | Six auth and seven wallet methods including filtered history |
+| Unary authentication and errors | Implemented | Exact public method allowlist and ErrorInfo reasons, sanitized logs |
+| Readiness and shutdown | Implemented | Periodic database probes and a bounded Watch drain |
+| Client and propagation | Implemented | Trusted literal loopback, explicit credentials and bounded calls |
+| Reflection, round robin and automatic transfer policy retries | Not applicable | No discovery plane, local descriptors and caller-managed recovery |
+| Mixed retry and contention tests | Implemented | Disposable PostgreSQL and Redis, network clients and two wallet processes |
+
+The packages and payloads intentionally differ from the reference wire API. REST and RPC retries in PayzappGo must find the same previously committed result. Signing keys, session rotation and ledger posting remain in existing services.

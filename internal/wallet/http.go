@@ -1,6 +1,7 @@
 package wallet
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -182,11 +183,7 @@ func (h handler) mutate(w http.ResponseWriter, r *http.Request, owner, id uuid.U
 		return nil, &httpx.Error{Kind: httpx.Invalid}
 	}
 	httpx.MarkMutation(w)
-	result, err := h.svc.store.Once(r.Context(), k, h.cache, func(tx *ledger.Store) (any, *uuid.UUID, error) {
-		svc := NewWithLimit(tx, h.svc.funding, h.svc.maxTransfer)
-		svc.initialized.Store(h.svc.initialized.Load())
-		return work(svc)
-	})
+	result, err := h.once(r.Context(), k, work)
 	if err != nil {
 		return nil, err
 	}
@@ -201,4 +198,12 @@ func (h handler) mutate(w http.ResponseWriter, r *http.Request, owner, id uuid.U
 		w.Header().Set(idem.ReplayHeader, "true")
 	}
 	return result, nil
+}
+
+func (h handler) once(ctx context.Context, k idem.Key, work func(*Service) (any, *uuid.UUID, error)) (idem.Result, error) {
+	return h.svc.store.Once(ctx, k, h.cache, func(tx *ledger.Store) (any, *uuid.UUID, error) {
+		svc := NewWithLimit(tx, h.svc.funding, h.svc.maxTransfer)
+		svc.initialized.Store(h.svc.initialized.Load())
+		return work(svc)
+	})
 }

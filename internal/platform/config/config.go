@@ -18,7 +18,14 @@ type Redis struct {
 	DB                     int
 	Dial, Read, Write, TTL time.Duration
 }
+type RPC struct {
+	Enabled, AllowPlaintext bool
+	Address                 string
+	Receive, Send           int
+	Timeout, Shutdown       time.Duration
+}
 type Config struct {
+	RPC                       RPC
 	Auth                      Auth
 	WalletAuth                string
 	Redis                     Redis
@@ -44,7 +51,8 @@ func Load() (Config, error) { return load(os.LookupEnv) }
 
 var label = regexp.MustCompile(`^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,62}$`)
 
-func load(lookup func(string) (string, bool)) (Config, error) {
+func load(lookup func(string) (string, bool)) (Config, error) { return loadProcess(lookup, false) }
+func loadProcess(lookup func(string) (string, bool), authProcess bool) (Config, error) {
 	var errs []error
 	get := func(k, d string) string {
 		if s, ok := lookup(k); ok {
@@ -151,6 +159,22 @@ func load(lookup func(string) (string, bool)) (Config, error) {
 	check(strings.TrimSpace(a.Public) != "" && strings.TrimSpace(a.Private) != "" && a.Public != a.Private, "invalid signing key configuration")
 	c.WalletAPI = flag("DEV_WALLET_API")
 	c.MaxTransfer = number("MAX_TRANSFER_MINOR", "100000000", 100000000)
+	prefix, port := "WALLET_GRPC_", "9081"
+	if authProcess {
+		prefix, port = "AUTH_GRPC_", "9082"
+	}
+	rpcHost := host(prefix + "HOST")
+	c.RPC = RPC{Enabled: flag(prefix + "ENABLED"), Address: net.JoinHostPort(rpcHost, strconv.Itoa(number(prefix+"PORT", port, 65535))), Receive: number("GRPC_MAX_RECV_BYTES", "16384", 1048576), Send: number("GRPC_MAX_SEND_BYTES", "131072", 1048576), Timeout: duration("GRPC_REQUEST_TIMEOUT", "5s"), Shutdown: duration("GRPC_SHUTDOWN_TIMEOUT", "5s")}
+	c.RPC.AllowPlaintext = flag("GRPC_ALLOW_PLAINTEXT")
+	for _, key := range []string{"GRPC_TLS_CERT_FILE", "GRPC_TLS_KEY_FILE", "GRPC_TLS_CA_FILE"} {
+		check(get(key, "") == "", key+" cannot be used with the plaintext sandbox")
+	}
+	check(!flag("GRPC_TLS_ENABLED") && !flag("GRPC_REFLECTION_ENABLED"), "gRPC TLS and reflection are unsupported")
+	check(c.RPC.Timeout <= time.Minute && c.RPC.Shutdown <= time.Minute && c.RPC.Send >= 4096 && c.RPC.Receive >= 256, "invalid gRPC limits")
+	if c.RPC.Enabled {
+		check(c.RPC.AllowPlaintext && (c.Env == "development" || c.Env == "test") && net.ParseIP(rpcHost).IsLoopback(), "gRPC requires explicit loopback development or test plaintext")
+		check(prefix == "AUTH_GRPC_" || c.WalletAPI && c.WalletAuth == "jwt", "wallet gRPC requires enabled JWT wallet API")
+	}
 	c.Funding = flag("SANDBOX_FUNDING")
 	check(!c.Funding || c.WalletAPI, "SANDBOX_FUNDING requires DEV_WALLET_API")
 	if c.WalletAPI {

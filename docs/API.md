@@ -34,7 +34,7 @@ flow. No SQL, stack, submitted value or internal cause is returned.
 | 415 | UNSUPPORTED_MEDIA_TYPE | Unsupported JSON media type |
 | 422 | VALIDATION_FAILED | ErrAmount, ErrCurrency, ErrMismatch, ErrUnbalanced, ErrInvalid |
 | 422 | INSUFFICIENT_FUNDS | ErrFunds |
-| 429 | RATE_LIMITED | Reserved category |
+| 429 | RATE_LIMITED | Shared per-process login budget |
 | 500 | INTERNAL_ERROR | ErrStorage, unknown errors or panic before commitment |
 | 500 | COMMIT_UNKNOWN | ErrCommit. Reconcile before taking any further action |
 | 503 | SERVICE_UNAVAILABLE | ErrUnavailable |
@@ -125,3 +125,7 @@ key and body. See [failure semantics](IDEMPOTENCY.md).
 See [auth OpenAPI](../api/auth.v1.json). Under /v1/auth, POST register returns 201 with id, email and created_at. POST login accepts the same email and password JSON and returns 200 with access_token, token_type, expires_in and refresh_token. POST refresh takes only refresh_token and replaces both credentials. Use one Bearer access credential for GET me and empty POST logout or logout-all (204). Probes stay public. Never retry uncertain refreshes. See [session recovery](AUTHENTICATION.md).
 
 401 covers AUTH_REQUIRED, INVALID_CREDENTIALS, INVALID_TOKEN, TOKEN_EXPIRED, INVALID_REFRESH_TOKEN, REFRESH_TOKEN_REUSED and SESSION_REVOKED. Disabled login is generic. ACCOUNT_DISABLED and FORBIDDEN return 403, EMAIL_ALREADY_REGISTERED returns 409 and RATE_LIMITED returns 429.
+
+## gRPC v1
+
+[RPC inventory, metadata, error mapping and examples](GRPC.md) accompany the two HTTP OpenAPI specifications. AuthService and WalletService use [versioned contracts](PROTOBUF.md). REST and RPC share operation identifiers. Always reuse the original idempotency key and business input for recovery.

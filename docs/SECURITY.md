@@ -67,3 +67,7 @@ Keys provide no authentication. JWT verification precedes replay.
 ## Session threats
 
 See [password and session controls](AUTHENTICATION.md) and [JWT trust boundaries](AUTHORIZATION.md). Registration conflicts reveal email membership. A stolen refresh token can win a race before reuse is detected. Serialize rotation and sign in after response loss. Keep tokens out of URLs, CLI traces, shared shells, logs and source control. Never publish plaintext listeners.
+
+## RPC threats
+
+See [gRPC security and operations](GRPC.md). Both listeners are disabled by default. Use explicit plaintext only for isolated synthetic loopback tests. Local processes capable of intercepting traffic or replacing listeners can steal credentials. Never accept destinations from clients. Restrict the future gateway to trusted service addresses. Do not print token-bearing grpcurl responses in shared terminals. HTTP fixture identities are prohibited in wallet RPC mode. Only health streams are exposed. No financial streaming, reflection, TLS fallback or production mode is provided.

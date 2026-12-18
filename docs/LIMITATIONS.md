@@ -17,6 +17,7 @@ None identified.
 | 03 | 06 | Medium | Resolved | UUID-ordered LockWallet, post-lock Balance and real PostgreSQL contention tests A–H |
 | 02 | 07 | High | Resolved | Migration 3 and TestIdempotencyConcurrent produced one journal and 99 replays. Two-process, restart, outage, TTL and discarded-response cases passed |
 | 02 | 08 | High | Resolved | make smoke-auth verified JWT subjects, failed spoofing, foreign 404s and replay after rotation |
+| 08 | 09 | High | Resolved | TestNetwork checked verified subjects and both replay directions, including 50 HTTP plus 50 RPC calls with one original |
 | 02 | 10 | High | Partial | Wallet verifies owners locally. Gateway enforcement remains pending |
 | 02 | 12 | Medium | Planned | Holds. Current availability equals posted balance |
 | 02 | 18 | Medium | Planned | FX. Each journal has exactly one currency |
@@ -27,6 +28,7 @@ None identified.
 | Origin | Target | Severity | Status | Evidence and reason to defer |
 |---|---|---|---|---|
 | 04 | 04 | High | Resolved | Disposable PostgreSQL restart produced readiness 200/503/200. In-flight readiness returned 503 on SIGTERM and the process exited cleanly |
+| 09 | 15 | Medium | Planned | Mixed requests and Watch drain passed. Sustained saturation and fuzzing need a wider traffic corpus |
 | 04 | 15 | Medium | Planned | Concurrent ID and log tests passed. Sustained HTTP load needs representative API traffic |
 | 02 | 03 | Medium | Resolved | Repeatable-read contention forced SQLSTATE 40001 and successful retry |
 | 03 | 06 | Medium | Resolved | TestTransferDeadlock observed 40P01 once per run, three draft attempts, two balanced commits and no partial writes. TestTransferLockCancellation verified cancellation during a real wait |
@@ -38,6 +40,8 @@ None identified.
 
 | Origin | Target | Severity | Status | Evidence and remediation |
 |---|---|---|---|---|
+| 09 | 21 | High | Open | Local plaintext trusts the host. Provision mutual authentication, certificate verification and rotation before shared use |
+| 09 | 22 | Medium | Open | RPC health samples PostgreSQL every 500 ms. Profile per-process query overhead and recovery lag under load |
 | 08 | 10 | High | Open | Fixed 20-login window is shared per process. Smoke admitted 20 and throttled eight. Add distributed abuse controls and review enrollment disclosure |
 | 08 | 21 | High | Open | Wallet accepted an issued JWT after logout. Review offline access window, key rotation, event retention and database privileges before shared use |
 | 08 | 22 | Medium | Open | Two concurrent Argon2 operations use about 128 MiB of working memory. Profile queueing and peak RSS under sustained load |
@@ -52,3 +56,5 @@ create larger journals. Complete reads reject them without truncation.
 
 Chunk 06 bounded tests do not establish sustained throughput. See
 [scenario evidence](TRANSFERS.md) and the planned work in Chunks 15, 22 and 24.
+
+The [RPC evidence](GRPC.md) covers synthetic local workloads only. A forced transport close can leave the outcome of a previously submitted write uncertain. Reconcile by reference and original idempotency key.

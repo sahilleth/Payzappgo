@@ -12,7 +12,7 @@ Episode topics are provisional planning labels. Each chunk requires its own user
 | 06 | Concurrent transfers and lock ordering | Complete |
 | 07 | Idempotency and Redis | Complete |
 | 08 | Authentication and token rotation | Complete |
-| 09 | Wallet gRPC and contracts | Pending |
+| 09 | Auth and wallet gRPC and versioned contracts | Complete |
 | 10 | Gateway, ownership and rate limits | Pending |
 | 11 | JetStream, outbox and durable consumption | Pending |
 | 12 | Transfer sagas, holds and compensation | Pending |
@@ -155,3 +155,14 @@ Both development databases were clean and empty before and after testing.
 See [authentication races](AUTHENTICATION.md#verification-evidence) and
 [authenticated accounting results](AUTHORIZATION.md#evidence). Only explicit
 test fixtures accept synthetic owner headers.
+
+## Chunk 09 verification, 2026-12-18
+
+Baseline fcd37b0 and reference ep09 4fe2802 verified remotely. Both sqlc
+checks, Protobuf generation, drift, lint and controlled breaking exercise,
+Go build, vet, unit and race suites, earlier regression targets, both
+OpenAPI validations and Compose configuration passed. All three isolated
+network targets passed (28.79s, 24.89s, 25.24s for TestNetwork). Each
+finished with 57 balanced journals and 59 durable receipts. Development
+wallet v3 and auth v1 stayed clean with zero test rows. See [RPC evidence](GRPC.md)
+and [compatibility policy](PROTOBUF.md). No new migration was required.

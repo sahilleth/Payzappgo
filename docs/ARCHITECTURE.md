@@ -16,7 +16,7 @@ enforce posting. See [the ledger ER diagram](LEDGER.md#schema).
 ## Planned
 The REST gateway will route authenticated requests. Wallet will add holds. Transfer will coordinate
 sagas. Notification and webhook will consume events for independent deliveries.
-Planned infrastructure includes gRPC/Protobuf, a transactional outbox,
+Planned infrastructure includes a transactional outbox,
 NATS JetStream, OpenTelemetry, Prometheus, Grafana, Jaeger, k6, GitHub Actions,
 Kubernetes and Helm. See REFERENCE_PARITY.md for scope.
 
@@ -57,3 +57,7 @@ every replay. See [IDEMPOTENCY.md](IDEMPOTENCY.md).
 ## Identity service
 
 cmd/auth runs on port 8082 with independent configuration, keys, migrations and pool. internal/auth manages credentials and sessions. internal/platform/authn verifies JWTs offline for both services. The user UUID crosses the service boundary as a signed subject. See [auth schema](AUTHENTICATION.md) and [wallet trust boundary](AUTHORIZATION.md).
+
+## Dual transport
+
+[HTTP and gRPC](GRPC.md) share an auth service instance and pool inside cmd/auth. cmd/wallet shares the wallet service, ledger and optional Redis adapter between transports. Internal RPC adapters translate generated types at the boundary. Neither process calls the other to validate a bearer. gRPC health samples each local database. A listener failure stops the whole process. See [contract sources and evolution](PROTOBUF.md).

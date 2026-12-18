@@ -161,3 +161,7 @@ on the lock. The fresh attempt posted the same reference once, moving
 Reuse TRANSFER_KEY and BODY together for outcome resolution. A new key
 colliding with an existing financial reference remains a conflict. See
 [IDEMPOTENCY.md](IDEMPOTENCY.md).
+
+## Cross-transport recovery
+
+WalletService.Transfer passes normalized UUIDs and exact amounts to the same transaction-bound service. RPC and REST share deterministic locks, ownership checks and the original journal ID. A deadline does not establish rollback. Follow [safe recovery](GRPC.md) using the same key, destination, amount, currency and business reference.

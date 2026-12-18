@@ -95,3 +95,7 @@ stops both services and keeps the PostgreSQL volume.
 ## Auth on port 8082
 
 Follow [local setup](AUTHENTICATION.md) before enabling wallet routes. Provision payzappgo_auth with make auth-db-init, apply make auth-migrate-up and check make auth-migrate-status (1, clean). Keep wallet version 3. Use make auth-keys only with new destinations. Both service shells need matching issuer, audience, key ID and verification file. Keep signing material with auth. Check both probes on each port. Use disposable databases for rollback tests.
+
+## Optional RPC
+
+Ensure loopback ports 9081 and 9082 are free or assign unique WALLET_GRPC_PORT and AUTH_GRPC_PORT values. Follow [dual listener startup](GRPC.md) in two separate terminals. Use make smoke-grpc for an isolated network check instead of injecting outages into the development stack. Ctrl-C drains both listeners. Stop both processes before changing keys.

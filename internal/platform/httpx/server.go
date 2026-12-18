@@ -33,9 +33,9 @@ func Run(ctx context.Context, c config.Config, logger *slog.Logger, h http.Handl
 	if err != nil {
 		return fmt.Errorf("listen on %s: %w", c.Address, err)
 	}
-	return serve(ctx, c, logger, h, ln)
+	return Serve(ctx, c, logger, h, ln)
 }
-func serve(ctx context.Context, c config.Config, logger *slog.Logger, h http.Handler, ln net.Listener) error {
+func Serve(ctx context.Context, c config.Config, logger *slog.Logger, h http.Handler, ln net.Listener) error {
 	srv := &http.Server{
 		Handler: Stack(c, logger, h), ReadHeaderTimeout: c.ReadHeader, ReadTimeout: c.Read,
 		WriteTimeout: c.Write, IdleTimeout: c.Idle, MaxHeaderBytes: c.MaxHeader,

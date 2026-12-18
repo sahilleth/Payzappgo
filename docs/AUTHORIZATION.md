@@ -15,3 +15,7 @@ For manual rotation stop both services. Choose fresh AUTH_JWT_PRIVATE_KEY_FILE a
 ## Evidence
 
 The disposable smoke test runs two auth binaries and one wallet, verifies owner isolation, cross-session replay, family reuse, offline access after logout and restart recovery. The duplicate burst produced one original and 99 replays. Of 100 distinct debits, 50 succeeded and 50 lacked funds. Independent SQL found 53 posted journals, 106 entries, 55 receipts and 222000 minor units on each side. The funded 111000 INR minor units ended entirely with the recipient. Redis shutdown preserved replay. Logs were checked for synthetic passwords, credentials, tokens and private material. These bounded checks establish no production capacity or compliance guarantee.
+
+## RPC principal
+
+Each protected unary RPC requires one authorization metadata value. The shared verifier adds the same typed subject and session to context. The server rejects owner selector metadata. Invalid credentials cannot enter the wallet receipt path. A test-header wallet cannot enable RPC. See [authorization order](GRPC.md).

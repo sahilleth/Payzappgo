@@ -12,3 +12,4 @@ coverage.*
 /.local-keys/
 /auth
 *.priv
+/.buf-cache/

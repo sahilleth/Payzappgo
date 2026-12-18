@@ -23,6 +23,7 @@ type Service struct {
 	key    ed25519.PrivateKey
 	hashes hasher
 	dummy  string
+	budget loginBudget
 }
 
 func New(ctx context.Context, pool *pgxpool.Pool, v authn.Verifier) (*Service, error) {
@@ -95,6 +96,9 @@ func (s *Service) Register(ctx context.Context, email, password string) (Profile
 	})
 }
 func (s *Service) Login(ctx context.Context, email, password string) (Tokens, error) {
+	if !s.budget.allow(time.Now()) {
+		return Tokens{}, problem(x.Limited)
+	}
 	email, ok := normalize(email)
 	invalid := problem(x.Credentials)
 	if !ok || !validPassword(password) {

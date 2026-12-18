@@ -154,3 +154,7 @@ Use the existing reference filter on the owned wallet to investigate an outcome.
 Use the same saved key and body to replay a successful creation or deposit.
 A changed wallet path under the same deposit key conflicts. See
 [IDEMPOTENCY.md](IDEMPOTENCY.md).
+
+## WalletService
+
+Use [generated RPC methods](GRPC.md) with the same verified owner, funding toggle and deposit ceiling. The posted balance is distinct from the movements in ListTransactions. A reference filter excludes cursor and page size. Each response exposes only entries for the requested owned wallet.

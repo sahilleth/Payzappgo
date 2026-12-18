@@ -1,5 +1,6 @@
 .PHONY: help fmt vet build test test-race test-integration run-wallet infra-up infra-down infra-logs check
 help:
+	@echo "gRPC: proto-generate proto-check proto-lint proto-breaking test-grpc test-grpc-integration test-grpc-concurrency smoke-grpc"
 	@echo "Auth: auth-keys auth-db-init auth-migrate-up auth-migrate-down auth-migrate-status run-auth sqlc-auth-generate sqlc-auth-check test-auth test-auth-concurrency smoke-auth"
 	@echo "Idempotency: test-idempotency test-idempotency-concurrency test-redis smoke-idempotency"
 	@echo "Wallet: test-wallet smoke-wallet"
@@ -99,3 +100,15 @@ smoke-auth:
 	go build -o bin/migrate ./cmd/migrate
 	go build -o bin/authkeys ./cmd/authkeys
 	python3 -B scripts/smoke_auth.py
+
+.PHONY: proto-generate proto-check proto-lint proto-breaking test-grpc test-grpc-integration test-grpc-concurrency smoke-grpc
+proto-generate proto-check proto-lint proto-breaking:
+	sh scripts/proto.sh $(@:proto-%=%)
+test-grpc:
+	go test -race -count=1 ./internal/platform/... ./internal/auth ./internal/wallet
+test-grpc-integration test-grpc-concurrency smoke-grpc:
+	go build -race -o bin/auth ./cmd/auth
+	go build -race -o bin/wallet ./cmd/wallet
+	go build -o bin/migrate ./cmd/migrate
+	go build -o bin/authkeys ./cmd/authkeys
+	go test -race -tags=grpcintegration -count=1 -timeout=180s -v ./internal/grpctest

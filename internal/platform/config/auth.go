@@ -16,7 +16,7 @@ type Auth struct {
 
 // LoadAuth keeps process and database settings separate while reusing validation.
 func LoadAuth() (Config, error) {
-	c, err := load(func(k string) (string, bool) {
+	c, err := loadProcess(func(k string) (string, bool) {
 		switch k {
 		case "APP_NAME":
 			return "auth", true
@@ -44,7 +44,7 @@ func LoadAuth() (Config, error) {
 			}
 		}
 		return os.LookupEnv(k)
-	})
+	}, true)
 	if err != nil {
 		return Config{}, err
 	}

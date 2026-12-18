@@ -193,3 +193,7 @@ seven journals and fourteen entries. The retry after discarding the HTTP
 response body recovered the journal ID verified in wallet history. Readiness
 stayed 200 during cache outage. Cache repopulation was observed after eviction
 and after measured expiry. These tests make no production load guarantee.
+
+## RPC compatibility
+
+The RPC metadata key idempotency-key follows the HTTP validation rules. Scope, canonical Go input, v1 hash, resource UUID and operation remain unchanged. Store.Once returns the JSON response saved inside the original transaction. RPC decodes that receipt into its domain type and returns a typed message with idempotency-replayed on replay. Both directions were exercised with Redis available and durable recovery was checked during outage. The original migration 3 remains unchanged. See [mixed scenarios](GRPC.md).

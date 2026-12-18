@@ -91,3 +91,7 @@ smoke-idempotency. Use disposable infrastructure for faults and eviction.
 ## Authentication boundary
 
 Keep credentials, token digests and session events in the independent auth database. Run make sqlc-auth-check, make test-auth, make test-auth-concurrency and make smoke-auth for identity changes. Never log tokens or commit keys. Require verified subjects before wallet lookup and replay. Reserve test-header for isolated test fixtures. Keep the user → session → token lock order and commit reuse revocations before responding.
+
+## RPC contracts
+
+Keep api/proto versioned. Never edit generated stubs or replace the v1 compatibility baseline during normal generation. Run make proto-generate, proto-check, proto-lint and proto-breaking. Keep all new application methods protected by default. Require explicit loopback plaintext opt-in in development or test. Reuse the authenticated subject, typed mutation inputs and JSON receipts across transports. Never replay refresh requests automatically. Run make test-grpc, test-grpc-integration, test-grpc-concurrency and smoke-grpc. Keep docs/GRPC.md and docs/PROTOBUF.md current.

@@ -85,3 +85,7 @@ make smoke-idempotency for the two-process disposable demonstration.
 ## Local authentication
 
 Before enabling wallet business routes, follow [auth setup](docs/AUTHENTICATION.md) to initialize a separate database, generate local keys once and start auth on 127.0.0.1:8082. See [auth OpenAPI](api/auth.v1.json) and [wallet access](docs/AUTHORIZATION.md). Run `make smoke-auth` for an isolated two-service flow including JWT replay and concurrent spending. No email verification or real-money service is provided.
+
+## Optional local RPC listeners
+
+See [gRPC configuration and client examples](docs/GRPC.md) and [Protobuf workflow](docs/PROTOBUF.md). Both listeners default to disabled. For an isolated demonstration run `make smoke-grpc` with Go and Docker. The test builds race-enabled binaries, creates temporary databases, keys and containers, and exercises actual REST and gRPC clients. Run `make test-grpc` for focused tests. Ordinary builds use the included generated Go files.

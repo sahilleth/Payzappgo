@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package payzappgo.common.v1;
+
+option go_package = "github.com/sahilleth/Payzappgo/api/gen/go/payzappgo/common/v1;commonv1";
+
+// Exact minor units. Mutations require positive amounts. Posted balances may be zero.
+message Money {
+  int64 amount_minor = 1;
+  // INR or USD, both with two decimal places.
+  string currency = 2;
+}

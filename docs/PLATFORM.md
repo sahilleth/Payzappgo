@@ -97,3 +97,7 @@ loopback and environment checks. JSON decoding rejects duplicate keys including
 case variants and escaped equivalents. After MarkMutation, an expired deadline
 before response commitment yields 500 COMMIT_UNKNOWN instead of the ordinary
 504. An already committed response cannot be rewritten.
+
+## RPC support
+
+grpcx.Run binds both sockets, registers application and health services and coordinates shutdown. The unary interceptor shares HTTP correlation validation and authn.Authenticate. The client constructs a fresh metadata allowlist. [RPC configuration](GRPC.md) includes limits, defaults and failure behavior.

@@ -76,3 +76,7 @@ operations consume a key. Rejections can be retried after conditions change.
 ## Chunk 08
 
 A single lock per user serializes session changes including logout-all. This trades per-user parallelism for a predictable revocation boundary. Reuse commits a durable revocation. Lost refresh responses require sign-in because persisting a recoverable bearer would expand exposure. Offline Ed25519 validation keeps wallet reads independent of auth availability, with residual access until expiry plus skew. Separate databases remove credential access from wallet queries. Local bootstrap privileges still require separation.
+
+## Chunk 09
+
+Use separate loopback listeners in the existing processes. Sharing service instances keeps one concurrency budget per auth process. The client uses explicit opt-in credentials and deadlines. Preserve the existing JSON receipts, encoding version and PostgreSQL locks to support cross-transport replay without migration. Reference investigation uses the existing owner-scoped history query. Keep reflection disabled and distribute versioned descriptors instead. Reject TLS configuration until a verified trust and certificate lifecycle is available.

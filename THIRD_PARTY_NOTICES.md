@@ -29,3 +29,14 @@ The durable replay and optional Redis integration draw on payments Episode 07
 Copyright (c) 2026 dev-marker. The go-redis client retains its upstream license.
 
 Chunk 08 reviewed MIT-licensed payments origin/ep08 at b0bfb000c09a00634e8c6677d5a1b1fbb2818fa7 under the attribution above. The implementation uses [golang-jwt/jwt v5.4.0](https://github.com/golang-jwt/jwt/blob/v5.4.0/LICENSE) (MIT) and [Go x/crypto v0.62.0](https://github.com/golang/crypto/blob/v0.62.0/LICENSE) (BSD-3-Clause).
+
+## Chunk 09
+
+The contract organization and interceptor design draw on payments Episode 09
+(4fe2802e759c11276159f329d7c0250b9525a863), under the MIT notice above.
+Runtime additions are google.golang.org/grpc v1.86.0, google.golang.org/protobuf
+v1.36.12, google.golang.org/genproto/googleapis/rpc
+v0.0.0-20260921155816-b14227669459 and golang.org/x/net v0.65.0.
+Project-local generation uses Buf v1.76.0, protoc-gen-go v1.36.12 and
+protoc-gen-go-grpc v1.6.2. grpcurl v1.9.4 is an optional example client.
+Upstream modules and tools retain their respective license notices.

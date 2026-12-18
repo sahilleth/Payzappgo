@@ -125,3 +125,7 @@ Refer to [the durable result schema](IDEMPOTENCY.md).
 ## Auth persistence
 
 sqlc.auth.yaml reads db/auth/migrations and db/auth/queries and writes internal/auth/authdb. Run make sqlc-auth-generate and make sqlc-auth-check. Auth uses an independent schema_migrations table. make test-auth performs up, repeat up, status, down and reapplication in disposable databases. Manual make auth-migrate-down requires CONFIRM_DOWN=drop-<database> and the down SQL locks users and refuses populated databases. Never run against development data. A refused migration can leave a dirty version requiring inspection.
+
+## Transport compatibility
+
+Generated Protobuf types stay outside the sqlc packages. The wallet RPC adapter shares the existing transaction-bound store and JSON receipt schema. Auth uses its own existing database. No Chunk 09 migration is needed. Use make sqlc-check and make sqlc-auth-check separately from make proto-check.

@@ -118,3 +118,26 @@ func TestAuthConfig(t *testing.T) {
 		t.Fatal("shared database")
 	}
 }
+
+func TestRPCConfig(t *testing.T) {
+	base := map[string]string{"WALLET_GRPC_ENABLED": "true", "DEV_WALLET_API": "true", "GRPC_ALLOW_PLAINTEXT": "true"}
+	c, e := from(base)
+	if e != nil || c.RPC.Address != "127.0.0.1:9081" {
+		t.Fatal(e)
+	}
+	for k, v := range map[string]string{"APP_ENV": "production", "WALLET_GRPC_PORT": "0", "WALLET_GRPC_HOST": "0.0.0.0", "GRPC_ALLOW_PLAINTEXT": "false", "GRPC_MAX_SEND_BYTES": "0", "GRPC_MAX_RECV_BYTES": "-1", "GRPC_REQUEST_TIMEOUT": "1h", "GRPC_SHUTDOWN_TIMEOUT": "0s", "GRPC_TLS_ENABLED": "true", "GRPC_REFLECTION_ENABLED": "true", "DEV_WALLET_API": "false"} {
+		m := map[string]string{}
+		for key, val := range base {
+			m[key] = val
+		}
+		m[k] = v
+		if _, err := from(m); err == nil {
+			t.Error(k)
+		}
+	}
+	base["APP_ENV"] = "test"
+	base["WALLET_AUTH_MODE"] = "test-header"
+	if _, err := from(base); err == nil {
+		t.Error("test selector")
+	}
+}

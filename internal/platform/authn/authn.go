@@ -77,13 +77,7 @@ func (v Verifier) Verify(raw string, now time.Time) (Principal, httpx.Kind) {
 func (v Verifier) Require(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		values := r.Header.Values("Authorization")
-		var p Principal
-		kind := httpx.Token
-		if len(values) == 0 {
-			kind = httpx.AuthRequired
-		} else if len(values) == 1 && len(values[0]) <= 2055 && strings.HasPrefix(values[0], "Bearer ") {
-			p, kind = v.Verify(values[0][7:], time.Now())
-		}
+		verified, kind := v.Authenticate(r.Context(), values)
 		if kind != "" {
 			w.Header().Set("WWW-Authenticate", "Bearer")
 			httpx.WriteError(w, r, &httpx.Error{Kind: kind})
@@ -93,8 +87,21 @@ func (v Verifier) Require(next http.Handler) http.Handler {
 			httpx.WriteError(w, r, &httpx.Error{Kind: httpx.Forbidden})
 			return
 		}
-		child := r.WithContext(context.WithValue(r.Context(), contextKey{}, p))
+		child := r.WithContext(verified)
 		defer func() { r.Pattern = child.Pattern }()
 		next.ServeHTTP(w, child)
 	})
+}
+func (v Verifier) Authenticate(ctx context.Context, values []string) (context.Context, httpx.Kind) {
+	var p Principal
+	kind := httpx.Token
+	if len(values) == 0 {
+		kind = httpx.AuthRequired
+	} else if len(values) == 1 && len(values[0]) <= 2055 && strings.HasPrefix(values[0], "Bearer ") {
+		p, kind = v.Verify(values[0][7:], time.Now())
+	}
+	if kind != "" {
+		return ctx, kind
+	}
+	return context.WithValue(ctx, contextKey{}, p), ""
 }
