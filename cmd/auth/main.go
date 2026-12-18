@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"github.com/sahilleth/Payzappgo/internal/platform/redis"
 	"os"
 
 	pb "github.com/sahilleth/Payzappgo/api/gen/go/payzappgo/auth/v1"
@@ -42,9 +43,18 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	cache := redis.New(c.Redis)
+	defer cache.Close()
+	svc.Limits, err = redis.NewLimits(cache)
+	if err != nil {
+		return err
+	}
 	ping := func(check context.Context) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
+		}
+		if err := cache.Ping(check); err != nil {
+			return err
 		}
 		_, err := pool.Exec(check, "SELECT 1 FROM users,refresh_sessions,refresh_tokens,security_events LIMIT 0")
 		return err

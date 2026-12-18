@@ -3,8 +3,7 @@
 Both executables keep HTTP and optionally serve unary gRPC on separate TCP
 listeners. Each process shares its PostgreSQL pool, business service and
 shutdown signal across transports. Wallet shares the optional Redis client.
-Auth shares the Argon2 permits and the 20-login budget. No gateway, distributed
-transfer coordination or streaming financial writes are involved.
+Auth shares Argon2 permits, a local 20-login budget and [Redis admission](RATE_LIMITING.md). The [gateway](GATEWAY.md) calls the same unary methods. No distributed transfer coordination or streaming financial writes are involved.
 
 ## Running locally
 

@@ -197,3 +197,7 @@ and after measured expiry. These tests make no production load guarantee.
 ## RPC compatibility
 
 The RPC metadata key idempotency-key follows the HTTP validation rules. Scope, canonical Go input, v1 hash, resource UUID and operation remain unchanged. Store.Once returns the JSON response saved inside the original transaction. RPC decodes that receipt into its domain type and returns a typed message with idempotency-replayed on replay. Both directions were exercised with Redis available and durable recovery was checked during outage. The original migration 3 remains unchanged. See [mixed scenarios](GRPC.md).
+
+## Gateway replay
+
+Gateway requests use unchanged wallet RPC operation names, inputs and receipts. Every attempt consumes admission budget, including replays. A limiter outage blocks gateway admission while direct wallet operations can still use PostgreSQL without the optional cache. [TestGateway](GATEWAY.md#chunk-10-network-evidence) checked a single ID over all three paths, token rotation and restart.

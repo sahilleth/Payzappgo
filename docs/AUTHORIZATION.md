@@ -19,3 +19,7 @@ The disposable smoke test runs two auth binaries and one wallet, verifies owner 
 ## RPC principal
 
 Each protected unary RPC requires one authorization metadata value. The shared verifier adds the same typed subject and session to context. The server rejects owner selector metadata. Invalid credentials cannot enter the wallet receipt path. A test-header wallet cannot enable RPC. See [authorization order](GRPC.md).
+
+## Gateway authorization
+
+The [gateway](GATEWAY.md) rejects spoofed identities, requires a verified JWT for every protected operation and scopes read and write quotas by subject. Backend RPCs reverify the credential before ownership checks or replay. Forwarding headers never authenticate a user. No development owner selector is available.

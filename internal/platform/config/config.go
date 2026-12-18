@@ -53,6 +53,9 @@ var label = regexp.MustCompile(`^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,62}$`)
 
 func load(lookup func(string) (string, bool)) (Config, error) { return loadProcess(lookup, false) }
 func loadProcess(lookup func(string) (string, bool), authProcess bool) (Config, error) {
+	return parseProcess(lookup, authProcess, false)
+}
+func parseProcess(lookup func(string) (string, bool), authProcess, gateway bool) (Config, error) {
 	var errs []error
 	get := func(k, d string) string {
 		if s, ok := lookup(k); ok {
@@ -133,14 +136,14 @@ func loadProcess(lookup func(string) (string, bool), authProcess bool) (Config, 
 	db.MinConns = int32(minimum)
 	db.MaxIdle = duration("DB_MAX_IDLE", "15m")
 	db.MaxLifetime = duration("DB_MAX_LIFETIME", "1h")
-	check(c.Request > db.Timeout, "REQUEST_TIMEOUT must exceed DB_TIMEOUT")
+	check(gateway || c.Request > db.Timeout, "REQUEST_TIMEOUT must exceed DB_TIMEOUT")
 	check(label.MatchString(db.Name), "DB_NAME must be a simple database identifier")
 	check(label.MatchString(db.User), "DB_USER must be a simple role identifier")
-	check(strings.TrimSpace(db.Password) != "", "DB_PASSWORD is required")
+	check(gateway || strings.TrimSpace(db.Password) != "", "DB_PASSWORD is required")
 	ip := net.ParseIP(db.Host)
 	local := db.Host == "localhost" || ip.IsLoopback()
 	check(db.SSLMode == "verify-full" || db.SSLMode == "disable" && local && (c.Env == "development" || c.Env == "test"), "DB_SSLMODE must be verify-full except for local development or tests where disable is allowed")
-	check(c.Write > db.Timeout, "WRITE_TIMEOUT must exceed DB_TIMEOUT")
+	check(gateway || c.Write > db.Timeout, "WRITE_TIMEOUT must exceed DB_TIMEOUT")
 	flag := func(key string) bool {
 		v := get(key, "false")
 		check(v == "true" || v == "false", key+" must be true or false")

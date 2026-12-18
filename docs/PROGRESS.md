@@ -13,7 +13,7 @@ Episode topics are provisional planning labels. Each chunk requires its own user
 | 07 | Idempotency and Redis | Complete |
 | 08 | Authentication and token rotation | Complete |
 | 09 | Auth and wallet gRPC and versioned contracts | Complete |
-| 10 | Gateway, ownership and rate limits | Pending |
+| 10 | Gateway, ownership and rate limits | Complete |
 | 11 | JetStream, outbox and durable consumption | Pending |
 | 12 | Transfer sagas, holds and compensation | Pending |
 | 13 | Notifications, retry and dead letters | Pending |
@@ -66,7 +66,7 @@ None.
 | 05 | Wallet business endpoints and deposits |
 | 07 | Request idempotency |
 | 08 | Authentication implemented. See verification below |
-| 10 | Gateway authorization. Wallet verifies subjects locally |
+| 10 | Gateway authorization implemented. Wallet independently verifies subjects |
 | 12 | Holds and pending transfer settlement |
 | 18 | FX and multi-currency accounting |
 | 20 | Automated reconciliation |
@@ -166,3 +166,9 @@ network targets passed (28.79s, 24.89s, 25.24s for TestNetwork). Each
 finished with 57 balanced journals and 59 durable receipts. Development
 wallet v3 and auth v1 stayed clean with zero test rows. See [RPC evidence](GRPC.md)
 and [compatibility policy](PROTOBUF.md). No new migration was required.
+
+## Chunk 10 verification
+
+[Gateway network results](GATEWAY.md#chunk-10-network-evidence) and [quota ownership](RATE_LIMITING.md) cover the development-only gateway. TestGateway passed in 28.15s, 28.48s and 29.11s via the three Make targets. The combined race suite passed in 53.608s with TestGateway 28.07s and TestNetwork 24.18s. All three service binaries reported -race=true. The forced shutdown assertion initially exposed a filtered log field. The reviewed logging allowlist now retains the forced flag and the final tests verified release of blocked work.
+
+Go module, format, vet, build, normal and race tests, make check, both sqlc checks, proto generation, drift, lint and controlled breaking checks passed. Existing integration, ledger, store, wallet, transfer, idempotency, Redis, auth and gRPC targets including smoke and concurrency passed. The PostgreSQL integration and ledger targets now run with -race. All three OpenAPI contracts validated with swagger-cli 4.0.4. Compose configuration passed. Wallet migration 3 and auth migration 1 were clean. Counts in the four wallet and four auth development tables were zero before and after verification. No new migration or dependency.

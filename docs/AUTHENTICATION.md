@@ -1,6 +1,8 @@
 # Authentication sandbox
 
-The auth executable owns an independent pgx pool, signing key and PostgreSQL database. It uses the shared HTTP limits, request IDs, sanitized logs and signal drain. GET /healthz checks process liveness. GET /readyz checks access to all four auth tables. Neither requires credentials. Only use disposable identities on trusted loopback hosts. This service has no email verification, password recovery or production deployment mode.
+The auth executable owns an independent pgx pool, signing key and PostgreSQL database. It uses the shared HTTP limits, request IDs, sanitized logs and signal drain. GET /healthz checks process liveness. GET /readyz checks Redis and access to all four auth tables. Neither requires credentials. Only use disposable identities on trusted loopback hosts. This service has no email verification, password recovery or production deployment mode.
+
+Registration, login and refresh check [distributed limits](RATE_LIMITING.md) on HTTP and RPC before sensitive work. Redis outage returns 503. Duplicate emails remain distinguishable.
 
 ## Local setup
 

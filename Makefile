@@ -1,5 +1,6 @@
 .PHONY: help fmt vet build test test-race test-integration run-wallet infra-up infra-down infra-logs check
 help:
+	@echo "Gateway: run-gateway test-gateway test-rate-limit test-gateway-integration test-gateway-concurrency smoke-gateway"
 	@echo "gRPC: proto-generate proto-check proto-lint proto-breaking test-grpc test-grpc-integration test-grpc-concurrency smoke-grpc"
 	@echo "Auth: auth-keys auth-db-init auth-migrate-up auth-migrate-down auth-migrate-status run-auth sqlc-auth-generate sqlc-auth-check test-auth test-auth-concurrency smoke-auth"
 	@echo "Idempotency: test-idempotency test-idempotency-concurrency test-redis smoke-idempotency"
@@ -20,7 +21,7 @@ test:
 test-race:
 	go test -race ./...
 test-integration:
-	go test -tags=integration -count=1 ./internal/platform/postgres
+	go test -race -tags=integration -count=1 ./internal/platform/postgres
 run-wallet:
 	go run ./cmd/wallet
 infra-up:
@@ -35,7 +36,7 @@ check: vet build test test-race
 migrate-up migrate-down migrate-status:
 	go run ./cmd/migrate $(@:migrate-%=%)
 test-ledger:
-	go test -tags=ledger -count=1 -v -timeout=90s ./cmd/migrate
+	go test -race -tags=ledger -count=1 -v -timeout=90s ./cmd/migrate
 
 .PHONY: sqlc-generate sqlc-check test-store migrate-create
 sqlc-generate:
@@ -51,7 +52,7 @@ migrate-create:
 test-wallet:
 	go test -race -count=1 -tags=wallet -timeout=90s -v ./cmd/migrate ./internal/wallet ./cmd/wallet
 smoke-wallet:
-	go build -o bin/wallet ./cmd/wallet
+	go build -race -o bin/wallet ./cmd/wallet
 	go build -o bin/migrate ./cmd/migrate
 	python3 scripts/smoke_wallet.py
 
@@ -112,3 +113,18 @@ test-grpc-integration test-grpc-concurrency smoke-grpc:
 	go build -o bin/migrate ./cmd/migrate
 	go build -o bin/authkeys ./cmd/authkeys
 	go test -race -tags=grpcintegration -count=1 -timeout=180s -v ./internal/grpctest
+
+.PHONY: run-gateway test-gateway test-rate-limit test-gateway-integration test-gateway-concurrency smoke-gateway
+run-gateway:
+	go run ./cmd/gateway
+test-gateway:
+	go test -race -count=1 ./internal/gateway ./internal/platform/config
+test-rate-limit:
+	go test -race -count=1 -tags=limiter -v ./internal/platform/redis
+test-gateway-integration test-gateway-concurrency smoke-gateway:
+	go build -race -o bin/gateway ./cmd/gateway
+	go build -race -o bin/auth ./cmd/auth
+	go build -race -o bin/wallet ./cmd/wallet
+	go build -o bin/migrate ./cmd/migrate
+	go build -o bin/authkeys ./cmd/authkeys
+	go test -race -tags=grpcintegration,gatewayintegration -run '^TestGateway' -count=1 -timeout=300s -v ./internal/grpctest

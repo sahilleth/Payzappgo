@@ -1,0 +1,2426 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "PayzappGo sandbox gateway",
+    "version": "1.0.0",
+    "description": "Loopback development only. Up to 8192 JSON bytes. Use exact integer minor units. Bearer JWT required except probes and register, login and refresh. Omit Authorization on public routes. Exact origin CORS allowlist, GET and POST as listed. Preflight allows Authorization, Content-Type, Idempotency-Key and X-Request-ID. On timeout or COMMIT_UNKNOWN investigate by reference or retry only with identical payload and key. Never automatically repeat refresh. Redis admission is required even for replay."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080"
+    }
+  ],
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "gethealthz",
+        "summary": "Check healthz",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Check healthz",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Probe"
+                },
+                "example": {
+                  "status": "ok"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "504": {
+            "$ref": "#/components/responses/E504"
+          }
+        }
+      },
+      "head": {
+        "operationId": "headhealthz",
+        "summary": "Check healthz",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Check healthz",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "REQUEST_TOO_LARGE",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR or COMMIT_UNKNOWN. Reconcile by reference before any further action.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "REQUEST_TIMEOUT",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "getreadyz",
+        "summary": "Check readyz",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Check readyz",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Probe"
+                },
+                "example": {
+                  "status": "ready"
+                }
+              }
+            }
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "description": "Unavailable or draining",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Probe"
+                },
+                "example": {
+                  "status": "unavailable"
+                }
+              }
+            }
+          },
+          "504": {
+            "$ref": "#/components/responses/E504"
+          }
+        }
+      },
+      "head": {
+        "operationId": "headreadyz",
+        "summary": "Check readyz",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Check readyz",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "METHOD_NOT_ALLOWED",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "REQUEST_TOO_LARGE",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR or COMMIT_UNKNOWN. Reconcile by reference before any further action.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable or draining",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "REQUEST_TIMEOUT",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/wallets": {
+      "post": {
+        "operationId": "createWallet",
+        "summary": "Create an empty wallet",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Create"
+              },
+              "example": {
+                "name": "Savings",
+                "currency": "INR"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Create an empty wallet",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              },
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Idempotency-Replayed": {
+                "description": "Present only on durable replay. Transport request IDs remain per attempt.",
+                "schema": {
+                  "type": "boolean"
+                },
+                "example": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Wallet"
+                },
+                "example": {
+                  "id": "32a86348-b2b6-452e-ad30-2798630c47b5",
+                  "owner_id": "8d33afc4-7b8a-4a01-b622-aa5667123e16",
+                  "name": "Savings",
+                  "currency": "INR",
+                  "created_at": "2026-12-16T12:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST for a missing, repeated or invalid Idempotency-Key or invalid JSON.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_REUSED for different semantic input under a completed key, or CONFLICT for business uniqueness or exhausted retries.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "504": {
+            "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        },
+        "description": " Required on every POST. A concurrent request waits within its deadline. Completed successes retained indefinitely per owner, operation and key. Matching retries return the same 201 body and IDs with Idempotency-Replayed: true. JSON field order and whitespace are immaterial. Failed attempts roll back and may be tried again. After timeout or COMMIT_UNKNOWN investigate and use the original key and payload only. Never change the business reference to bypass a conflict.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "listWallets",
+        "summary": "List wallets for the selected owner",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List wallets for the selected owner",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/List"
+                },
+                "example": {
+                  "wallets": [
+                    {
+                      "id": "32a86348-b2b6-452e-ad30-2798630c47b5",
+                      "owner_id": "8d33afc4-7b8a-4a01-b622-aa5667123e16",
+                      "name": "Savings",
+                      "currency": "INR",
+                      "created_at": "2026-12-16T12:00:00Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "504": {
+            "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "options": {
+        "description": "No business execution. Cross-origin requests require an allowed Origin and matching Access-Control-Request-Method.",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Allowed methods for this route"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/v1/wallets/{id}": {
+      "get": {
+        "operationId": "getWallet",
+        "summary": "Read wallet metadata",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          },
+          {
+            "$ref": "#/components/parameters/ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read wallet metadata",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Wallet"
+                },
+                "example": {
+                  "id": "32a86348-b2b6-452e-ad30-2798630c47b5",
+                  "owner_id": "8d33afc4-7b8a-4a01-b622-aa5667123e16",
+                  "name": "Savings",
+                  "currency": "INR",
+                  "created_at": "2026-12-16T12:00:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "504": {
+            "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "options": {
+        "description": "No business execution. Cross-origin requests require an allowed Origin and matching Access-Control-Request-Method.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Allowed methods for this route"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/v1/wallets/{id}/balance": {
+      "get": {
+        "operationId": "getBalance",
+        "summary": "Read posted minor units",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          },
+          {
+            "$ref": "#/components/parameters/ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read posted minor units",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Balance"
+                },
+                "example": {
+                  "wallet_id": "32a86348-b2b6-452e-ad30-2798630c47b5",
+                  "currency": "INR",
+                  "balance": 10000
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "504": {
+            "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "options": {
+        "description": "No business execution. Cross-origin requests require an allowed Origin and matching Access-Control-Request-Method.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Allowed methods for this route"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/v1/wallets/{id}/deposits": {
+      "post": {
+        "operationId": "deposit",
+        "summary": "Simulate funding with SANDBOX_FUNDING=true. Use a unique global reference. No real settlement.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          },
+          {
+            "$ref": "#/components/parameters/ID"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Deposit"
+              },
+              "example": {
+                "amount": 10000,
+                "currency": "INR",
+                "reference": "sandbox-001"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Simulate funding with SANDBOX_FUNDING=true. Use a unique global reference. No real settlement.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              },
+              "Idempotency-Replayed": {
+                "description": "Present only on durable replay. Transport request IDs remain per attempt.",
+                "schema": {
+                  "type": "boolean"
+                },
+                "example": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transaction"
+                },
+                "example": {
+                  "wallet_id": "32a86348-b2b6-452e-ad30-2798630c47b5",
+                  "transaction_id": "ea920ca2-ed0e-46ac-9c5e-765e60ad119a",
+                  "amount": 10000,
+                  "currency": "INR",
+                  "reference": "sandbox-001",
+                  "type": "deposit",
+                  "direction": "credit",
+                  "posted_at": "2026-12-16T12:00:01Z",
+                  "state": "posted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST for a missing, repeated or invalid Idempotency-Key or invalid JSON.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_REUSED for different semantic input under a completed key, or CONFLICT for business uniqueness or exhausted retries.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "504": {
+            "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        },
+        "description": " Required on every POST. A concurrent request waits within its deadline. Completed successes retained indefinitely per owner, operation and key. Matching retries return the same 201 body and IDs with Idempotency-Replayed: true. JSON field order and whitespace are immaterial. Failed attempts roll back and may be tried again. After timeout or COMMIT_UNKNOWN investigate and use the original key and payload only. Never change the business reference to bypass a conflict.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "options": {
+        "description": "No business execution. Cross-origin requests require an allowed Origin and matching Access-Control-Request-Method.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Allowed methods for this route"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/v1/wallets/{id}/transactions": {
+      "get": {
+        "operationId": "history",
+        "summary": "Posted wallet lines newest first. Omitted next_cursor ends traversal. Use reference alone to investigate a deposit or transfer on either owned wallet. The transaction_id is the transfer_id.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          },
+          {
+            "$ref": "#/components/parameters/ID"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{11}$"
+            }
+          },
+          {
+            "name": "reference",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "description": "Exclusive with cursor and limit. Empty results are not proof of failure."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Posted wallet lines newest first. Omitted next_cursor ends traversal. Use reference alone to investigate a deposit or transfer on either owned wallet. The transaction_id is the transfer_id.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/History"
+                },
+                "example": {
+                  "transactions": [
+                    {
+                      "wallet_id": "32a86348-b2b6-452e-ad30-2798630c47b5",
+                      "transaction_id": "ea920ca2-ed0e-46ac-9c5e-765e60ad119a",
+                      "amount": 10000,
+                      "currency": "INR",
+                      "reference": "sandbox-001",
+                      "type": "deposit",
+                      "direction": "credit",
+                      "posted_at": "2026-12-16T12:00:01Z",
+                      "state": "posted"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "504": {
+            "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "options": {
+        "description": "No business execution. Cross-origin requests require an allowed Origin and matching Access-Control-Request-Method.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Allowed methods for this route"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/v1/transfers": {
+      "post": {
+        "operationId": "transfer",
+        "summary": "Move sandbox funds between distinct customer wallets in the same currency.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          },
+          {
+            "$ref": "#/components/parameters/Key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferRequest"
+              },
+              "example": {
+                "source_wallet_id": "11111111-1111-4111-8111-111111111111",
+                "destination_wallet_id": "22222222-2222-4222-8222-222222222222",
+                "amount": 25000,
+                "currency": "INR",
+                "reference": "transfer-001"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Confirmed posted transfer.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              },
+              "Idempotency-Replayed": {
+                "description": "Present only on durable replay. Transport request IDs remain per attempt.",
+                "schema": {
+                  "type": "boolean"
+                },
+                "example": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferReceipt"
+                },
+                "example": {
+                  "source_wallet_id": "11111111-1111-4111-8111-111111111111",
+                  "destination_wallet_id": "22222222-2222-4222-8222-222222222222",
+                  "amount": 25000,
+                  "currency": "INR",
+                  "reference": "transfer-001",
+                  "transfer_id": "33333333-3333-4333-8333-333333333333",
+                  "status": "posted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST for a missing, repeated or invalid Idempotency-Key or invalid JSON.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_REUSED for different semantic input under a completed key, or CONFLICT for business uniqueness or exhausted retries.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "422": {
+            "description": "INSUFFICIENT_FUNDS or VALIDATION_FAILED",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "504": {
+            "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        },
+        "description": "Development only. Source must match the verified JWT subject. Destination may have another owner. References are global across deposits and transfers. After COMMIT_UNKNOWN investigate via wallet history by reference. Never auto-replay. Required on every POST. A concurrent request waits within its deadline. Completed successes retained indefinitely per owner, operation and key. Matching retries return the same 201 body and IDs with Idempotency-Replayed: true. JSON field order and whitespace are immaterial. Failed attempts roll back and may be tried again. After timeout or COMMIT_UNKNOWN investigate and use the original key and payload only. Never change the business reference to bypass a conflict.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "options": {
+        "description": "No business execution. Cross-origin requests require an allowed Origin and matching Access-Control-Request-Method.",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Allowed methods for this route"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/v1/auth/register": {
+      "post": {
+        "operationId": "register",
+        "summary": "Create a user with a trimmed, lowercase email. No wallet is created.",
+        "responses": {
+          "201": {
+            "description": "Create a user with a trimmed, lowercase email. No wallet is created.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "504": {
+            "$ref": "#/components/responses/E504"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
+        }
+      },
+      "options": {
+        "description": "No business execution. Cross-origin requests require an allowed Origin and matching Access-Control-Request-Method.",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Allowed methods for this route"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "operationId": "login",
+        "summary": "Start a new refresh family. Local limit of 20 attempts per 30 seconds.",
+        "responses": {
+          "200": {
+            "description": "Start a new refresh family. Local limit of 20 attempts per 30 seconds.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tokens"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "504": {
+            "$ref": "#/components/responses/E504"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
+        }
+      },
+      "options": {
+        "description": "No business execution. Cross-origin requests require an allowed Origin and matching Access-Control-Request-Method.",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Allowed methods for this route"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/v1/auth/refresh": {
+      "post": {
+        "operationId": "refresh",
+        "summary": "Serialize refresh attempts. Reuse revokes the entire family. Sign in again after response loss.",
+        "responses": {
+          "200": {
+            "description": "Serialize refresh attempts. Reuse revokes the entire family. Sign in again after response loss.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tokens"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "504": {
+            "$ref": "#/components/responses/E504"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Refresh"
+              }
+            }
+          }
+        }
+      },
+      "options": {
+        "description": "No business execution. Cross-origin requests require an allowed Origin and matching Access-Control-Request-Method.",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Allowed methods for this route"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "summary": "Revoke current family. Empty body.",
+        "responses": {
+          "204": {
+            "description": "Revoke current family. Empty body.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "504": {
+            "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "options": {
+        "description": "No business execution. Cross-origin requests require an allowed Origin and matching Access-Control-Request-Method.",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Allowed methods for this route"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/v1/auth/logout-all": {
+      "post": {
+        "operationId": "logout-all",
+        "summary": "Revoke all sessions for the current user. Empty body.",
+        "responses": {
+          "204": {
+            "description": "Revoke all sessions for the current user. Empty body.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "504": {
+            "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "options": {
+        "description": "No business execution. Cross-origin requests require an allowed Origin and matching Access-Control-Request-Method.",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Allowed methods for this route"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    },
+    "/v1/auth/me": {
+      "get": {
+        "operationId": "me",
+        "summary": "Get the active user profile for a live session.",
+        "responses": {
+          "200": {
+            "description": "Get the active user profile for a live session.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Correlation ID. Never use for identity or replay.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "405": {
+            "$ref": "#/components/responses/E405"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          },
+          "504": {
+            "$ref": "#/components/responses/E504"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RequestID"
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "options": {
+        "description": "No business execution. Cross-origin requests require an allowed Origin and matching Access-Control-Request-Method.",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Allowed methods for this route"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "ID": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+        },
+        "example": "32a86348-b2b6-452e-ad30-2798630c47b5"
+      },
+      "RequestID": {
+        "name": "X-Request-ID",
+        "in": "header",
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "description": "Optional. Invalid or duplicate values are replaced."
+      },
+      "Key": {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+        },
+        "example": "7acdec64-1b21-4c69-a909-f3f59649aa3c",
+        "description": "Send one random key per logical mutation. Retry the example with exactly the same key, owner, path and body. Store independently from business references."
+      }
+    },
+    "schemas": {
+      "Create": {
+        "type": "object",
+        "required": [
+          "name",
+          "currency"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "No control characters or surrounding whitespace."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "INR",
+              "USD"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Wallet": {
+        "type": "object",
+        "required": [
+          "id",
+          "owner_id",
+          "name",
+          "currency",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "No control characters or surrounding whitespace."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "INR",
+              "USD"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "List": {
+        "type": "object",
+        "required": [
+          "wallets"
+        ],
+        "properties": {
+          "wallets": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/components/schemas/Wallet"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Balance": {
+        "type": "object",
+        "required": [
+          "wallet_id",
+          "currency",
+          "balance"
+        ],
+        "properties": {
+          "wallet_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "INR",
+              "USD"
+            ]
+          },
+          "balance": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Integer minor units. Use a lossless JSON parser.",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "Deposit": {
+        "type": "object",
+        "required": [
+          "amount",
+          "currency",
+          "reference"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Integer minor units. Use a lossless JSON parser.",
+            "minimum": 1,
+            "maximum": 100000000
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "INR",
+              "USD"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Transaction": {
+        "type": "object",
+        "required": [
+          "wallet_id",
+          "transaction_id",
+          "reference",
+          "type",
+          "direction",
+          "currency",
+          "amount",
+          "posted_at",
+          "state"
+        ],
+        "properties": {
+          "wallet_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+          },
+          "transaction_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "deposit",
+              "reversal",
+              "entry",
+              "transfer"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "debit",
+              "credit"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "INR",
+              "USD"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Integer minor units. Use a lossless JSON parser.",
+            "minimum": 1
+          },
+          "posted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "posted"
+            ]
+          },
+          "reversal_of": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^(?!00000000-0000-0000-0000-000000000000$)[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "History": {
+        "type": "object",
+        "required": [
+          "transactions"
+        ],
+        "properties": {
+          "transactions": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Transaction"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{11}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message",
+              "request_id"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "Probe": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "ready",
+              "unavailable"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "TransferRequest": {
+        "type": "object",
+        "required": [
+          "amount",
+          "currency",
+          "reference",
+          "source_wallet_id",
+          "destination_wallet_id"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Integer minor units up to MAX_TRANSFER_MINOR (default and ceiling 100000000).",
+            "minimum": 1,
+            "maximum": 100000000
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "INR",
+              "USD"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "source_wallet_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Canonical nonzero customer wallet UUID."
+          },
+          "destination_wallet_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Canonical nonzero customer wallet UUID."
+          }
+        },
+        "additionalProperties": false
+      },
+      "TransferReceipt": {
+        "type": "object",
+        "required": [
+          "amount",
+          "currency",
+          "reference",
+          "source_wallet_id",
+          "destination_wallet_id",
+          "transfer_id",
+          "status"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Integer minor units up to MAX_TRANSFER_MINOR (default and ceiling 100000000).",
+            "minimum": 1,
+            "maximum": 100000000
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "INR",
+              "USD"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "source_wallet_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Canonical nonzero customer wallet UUID."
+          },
+          "destination_wallet_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Canonical nonzero customer wallet UUID."
+          },
+          "transfer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "posted"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Credentials": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 12,
+            "maxLength": 256,
+            "description": "At least 12 Unicode characters, at most 256 UTF-8 bytes. Cannot be entirely whitespace."
+          }
+        }
+      },
+      "Profile": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "email",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Refresh": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "refresh_token"
+        ],
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "description": "Opaque single-use secret. Default seven days capped by original session expiry."
+          }
+        }
+      },
+      "Tokens": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "access_token",
+          "refresh_token",
+          "token_type",
+          "expires_in"
+        ],
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "refresh_token": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "description": "Opaque single-use secret. Default seven days capped by original session expiry."
+          },
+          "token_type": {
+            "type": "string",
+            "enum": [
+              "Bearer"
+            ]
+          },
+          "expires_in": {
+            "type": "integer",
+            "description": "Access lifetime in seconds. Default 900."
+          }
+        }
+      }
+    },
+    "responses": {
+      "E400": {
+        "description": "INVALID_REQUEST",
+        "headers": {
+          "X-Request-ID": {
+            "description": "Correlation ID. Never use for identity or replay.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E403": {
+        "description": "FORBIDDEN",
+        "headers": {
+          "X-Request-ID": {
+            "description": "Correlation ID. Never use for identity or replay.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E404": {
+        "description": "NOT_FOUND",
+        "headers": {
+          "X-Request-ID": {
+            "description": "Correlation ID. Never use for identity or replay.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "NOT_FOUND",
+                "message": "Resource not found.",
+                "request_id": "probe-04"
+              }
+            }
+          }
+        }
+      },
+      "E405": {
+        "description": "METHOD_NOT_ALLOWED",
+        "headers": {
+          "X-Request-ID": {
+            "description": "Correlation ID. Never use for identity or replay.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E409": {
+        "description": "CONFLICT, TRANSACTION_CONFLICT, EMAIL_ALREADY_REGISTERED or IDEMPOTENCY_KEY_REUSED",
+        "headers": {
+          "X-Request-ID": {
+            "description": "Correlation ID. Never use for identity or replay.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E413": {
+        "description": "REQUEST_TOO_LARGE",
+        "headers": {
+          "X-Request-ID": {
+            "description": "Correlation ID. Never use for identity or replay.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E415": {
+        "description": "UNSUPPORTED_MEDIA_TYPE",
+        "headers": {
+          "X-Request-ID": {
+            "description": "Correlation ID. Never use for identity or replay.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E422": {
+        "description": "VALIDATION_FAILED",
+        "headers": {
+          "X-Request-ID": {
+            "description": "Correlation ID. Never use for identity or replay.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E500": {
+        "description": "INTERNAL_ERROR or COMMIT_UNKNOWN. Reconcile by reference before any further action.",
+        "headers": {
+          "X-Request-ID": {
+            "description": "Correlation ID. Never use for identity or replay.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E503": {
+        "description": "SERVICE_UNAVAILABLE",
+        "headers": {
+          "X-Request-ID": {
+            "description": "Correlation ID. Never use for identity or replay.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E504": {
+        "description": "REQUEST_TIMEOUT",
+        "headers": {
+          "X-Request-ID": {
+            "description": "Correlation ID. Never use for identity or replay.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E401": {
+        "description": "AUTH_REQUIRED, INVALID_TOKEN or TOKEN_EXPIRED",
+        "headers": {
+          "X-Request-ID": {
+            "description": "Correlation ID. Never use for identity or replay.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E429": {
+        "description": "RATE_LIMITED",
+        "headers": {
+          "X-Request-ID": {
+            "description": "Correlation ID. Never use for identity or replay.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          },
+          "Retry-After": {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600
+            },
+            "description": "Seconds until the rejecting gateway window resets. Backend throttles may omit this."
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Reference parity
 
-Episodes 01–09 inspected at e72c8be, 28eeb85, 3a0159f, 32b45e6, b0b2c7f, 99d60ba, 6f4e9c4, b0bfb00 and 4fe2802. Later rows use branch history for inventory only.
+Episodes 01–10 inspected at e72c8be, 28eeb85, 3a0159f, 32b45e6, b0b2c7f, 99d60ba, 6f4e9c4, b0bfb00, 4fe2802 and 907908a. Later rows use branch history for inventory only.
 Statuses are Implemented, Partial, Pending, Not verified and Not applicable.
 Pending indicates work outside the current implementation. Partial means only
 some features exist. No later episode has undergone full source or runtime review.
@@ -34,7 +34,7 @@ some features exist. No later episode has undergone full source or runtime revie
 | ep07 | Idempotency and Redis | Implemented |
 | ep08 | Authentication and token rotation | Implemented |
 | ep09 | Wallet gRPC and contracts | Implemented |
-| ep10 | Gateway, ownership and rate limits | Pending |
+| ep10 | Gateway, ownership and rate limits | Implemented |
 | ep11 | JetStream, outbox and durable consumption | Pending |
 | ep12 | Transfer sagas, holds and compensation | Pending |
 | ep13 | Notifications, retry and dead letters | Pending |
@@ -189,3 +189,18 @@ The reference runs HTTP and gRPC in cmd/wallet, optionally exposes reflection an
 | Mixed retry and contention tests | Implemented | Disposable PostgreSQL and Redis, network clients and two wallet processes |
 
 The packages and payloads intentionally differ from the reference wire API. REST and RPC retries in PayzappGo must find the same previously committed result. Signing keys, session rotation and ledger posting remain in existing services.
+
+## Episode 10
+
+Read-only comparison of origin/ep09 (4fe2802) against origin/ep10 verified 907908ad7b9e70b4d7d4b0824a112e46b3f51e78, matching the requested revision. The reference adds a gateway executable, configuration, wallet RPC changes, request examples, proxy, CORS, error and atomic limiter tests.
+
+| Area | Reference behavior | PayzappGo decision |
+|---|---|---|
+| Routing | Auth HTTP proxy including protected prefix, five wallet RPC routes | Explicit six auth and seven wallet mappings with list, history and reference search |
+| Credentials | Public register/login/refresh, protected JWT routes and user/IP limits | Verify Ed25519 twice, allowlist metadata and retain wallet subject ownership |
+| Admission | Redis TIME token bucket, default 20/IP and 120/user per minute, fail open on Redis errors | Atomic expiring fixed windows with global, network, account and subject limits. Fail closed to preserve abuse controls |
+| HTTP | Default :8080, localhost browser origin, 64 KiB, 5s auth and 3s wallet deadlines, health and bounded shutdown | Loopback only, empty origin list, 8 KiB, shared configurable RPC budget, dependency readiness and forced close |
+| Errors | Translate RPC status/details and propagate message | Allowlisted reasons and locally defined public messages only |
+| Assurance | Proxy, mapping, bucket and atomicity tests | Added real dual-process limits, mixed transports, outages, cancellation, accounting and restart checks |
+
+Functional scope implemented with intentional differences in algorithm, error messages, exposed headers and transports. No raw reference code copied. See [network evidence](GATEWAY.md#chunk-10-network-evidence).

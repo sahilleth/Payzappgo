@@ -89,3 +89,7 @@ Before enabling wallet business routes, follow [auth setup](docs/AUTHENTICATION.
 ## Optional local RPC listeners
 
 See [gRPC configuration and client examples](docs/GRPC.md) and [Protobuf workflow](docs/PROTOBUF.md). Both listeners default to disabled. For an isolated demonstration run `make smoke-grpc` with Go and Docker. The test builds race-enabled binaries, creates temporary databases, keys and containers, and exercises actual REST and gRPC clients. Run `make test-grpc` for focused tests. Ordinary builds use the included generated Go files.
+
+## API gateway
+
+Use the [gateway setup and route inventory](docs/GATEWAY.md) for local REST on port 8080. Start Redis before auth. Both gateway and auth require [distributed quotas](docs/RATE_LIMITING.md) independently of optional wallet caching. See [gateway OpenAPI](api/gateway.v1.json). Run `make smoke-gateway` for a disposable synthetic two-user exercise without changing the development ledger.

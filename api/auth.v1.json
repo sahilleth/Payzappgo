@@ -3,7 +3,7 @@
   "info": {
     "title": "PayzappGo authentication",
     "version": "1.0.0",
-    "description": "Local sandbox only. JSON bodies up to 8192 bytes. Registration does not verify mailbox ownership. Offline wallet access may continue until expiry plus skew after revocation."
+    "description": "Local sandbox only. JSON bodies up to 8192 bytes. Registration does not verify mailbox ownership. Offline wallet access may continue until expiry plus skew after revocation. Registration, login and refresh require the Redis abuse controls. Registration conflicts disclose email enrollment."
   },
   "servers": [
     {
@@ -331,6 +331,9 @@
           },
           "422": {
             "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
           }
         },
         "parameters": [
@@ -469,6 +472,9 @@
           },
           "403": {
             "$ref": "#/components/responses/E403"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
           }
         },
         "parameters": [

@@ -208,6 +208,7 @@ def exercise(env, pg, redis):
         assert sender(rotated, "true") == receipt
         docker("stop", "-t", "3", redis)
         assert sender(rotated, "true") == receipt
+        docker("start", redis)
         call(w, "/readyz")
         money("53|106|222000|222000|55|0|0|111000")
         assert sql("SELECT count(*) FROM users WHERE password_hash LIKE '$argon2id$%'") == "2"

@@ -32,9 +32,6 @@ func LoadAuth() (Config, error) {
 		case "WALLET_AUTH_MODE", "MAX_TRANSFER_MINOR", "IDEMPOTENCY_CACHE_TTL":
 			return "", false
 		}
-		if strings.HasPrefix(k, "REDIS_") {
-			return "", false
-		}
 		if strings.HasPrefix(k, "DB_") {
 			if v, ok := os.LookupEnv("AUTH_" + k); ok {
 				return v, true

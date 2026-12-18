@@ -15,6 +15,7 @@ import (
 	"github.com/sahilleth/Payzappgo/internal/platform/authn"
 	"github.com/sahilleth/Payzappgo/internal/platform/config"
 	x "github.com/sahilleth/Payzappgo/internal/platform/httpx"
+	"github.com/sahilleth/Payzappgo/internal/platform/redis"
 )
 
 type Service struct {
@@ -24,6 +25,7 @@ type Service struct {
 	hashes hasher
 	dummy  string
 	budget loginBudget
+	Limits *redis.Limits
 }
 
 func New(ctx context.Context, pool *pgxpool.Pool, v authn.Verifier) (*Service, error) {
@@ -78,6 +80,11 @@ func transaction[T any](ctx context.Context, s *Service, fn func(*db.Queries) (T
 	return out, nil
 }
 func (s *Service) Register(ctx context.Context, email, password string) (Profile, error) {
+	if s.Limits != nil {
+		if _, err := s.Limits.Take(ctx, "register", "local"); err != nil {
+			return Profile{}, err
+		}
+	}
 	email, ok := normalize(email)
 	if !ok || !validPassword(password) {
 		return Profile{}, problem(x.Validation)
@@ -96,6 +103,11 @@ func (s *Service) Register(ctx context.Context, email, password string) (Profile
 	})
 }
 func (s *Service) Login(ctx context.Context, email, password string) (Tokens, error) {
+	if s.Limits != nil {
+		if _, err := s.Limits.Take(ctx, "attempt", "local"); err != nil {
+			return Tokens{}, err
+		}
+	}
 	if !s.budget.allow(time.Now()) {
 		return Tokens{}, problem(x.Limited)
 	}
@@ -103,6 +115,11 @@ func (s *Service) Login(ctx context.Context, email, password string) (Tokens, er
 	invalid := problem(x.Credentials)
 	if !ok || !validPassword(password) {
 		return Tokens{}, invalid
+	}
+	if s.Limits != nil {
+		if _, err := s.Limits.Take(ctx, "login", email); err != nil {
+			return Tokens{}, err
+		}
 	}
 	row, err := db.New(s.pool).Credentials(ctx, email)
 	missing := errors.Is(err, pgx.ErrNoRows)
@@ -165,6 +182,11 @@ func (s *Service) issue(ctx context.Context, q *db.Queries, user, id uuid.UUID, 
 	return Tokens{access, raw, "Bearer", int64(s.cfg.Access / time.Second)}, e
 }
 func (s *Service) Refresh(ctx context.Context, raw string) (Tokens, error) {
+	if s.Limits != nil {
+		if _, err := s.Limits.Take(ctx, "refresh", "local"); err != nil {
+			return Tokens{}, err
+		}
+	}
 	d, ok := digest(raw)
 	if !ok {
 		return Tokens{}, problem(x.Refresh)

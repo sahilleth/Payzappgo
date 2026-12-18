@@ -80,3 +80,7 @@ A single lock per user serializes session changes including logout-all. This tra
 ## Chunk 09
 
 Use separate loopback listeners in the existing processes. Sharing service instances keeps one concurrency budget per auth process. The client uses explicit opt-in credentials and deadlines. Preserve the existing JSON receipts, encoding version and PostgreSQL locks to support cross-transport replay without migration. Reference investigation uses the existing owner-scoped history query. Keep reflection disabled and distribute versioned descriptors instead. Reject TLS configuration until a verified trust and certificate lifecycle is available.
+
+## 10 — Gateway admission and backend protection
+
+Use generated clients for both services to avoid forwarding arbitrary HTTP credentials or exposing new backend paths implicitly. Keep JWT verification at both boundaries. Financial replay belongs to wallet PostgreSQL. Use Redis fixed windows for bounded admission, with independent gateway and auth quotas. The auth service enforces account protection across both transports. Prefer a temporary 503 over silently admitting work without shared protection. Retain the registration conflict until a uniform verified enrollment flow can replace the profile response. See [rate limits](RATE_LIMITING.md).

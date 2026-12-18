@@ -37,9 +37,8 @@ forwarding headers, driver errors and panic payloads. Correlation IDs are
 untrusted and may repeat. Never put credentials into them. They convey no
 authorization or financial replay protection.
 
-Responses use no-store, nosniff, no-referrer and frame denial. There is no
-cross-origin opt-in or HSTS on local HTTP. Future gateway and trusted TLS
-ingress configuration must enforce HTTPS, deliberate origin policy and
+Responses use no-store, nosniff, no-referrer and frame denial. Only the [gateway](GATEWAY.md) offers exact-origin CORS opt-in. It ignores forwarded addresses. [Redis admission](RATE_LIMITING.md) fails closed. Future trusted TLS
+ingress configuration must enforce HTTPS and
 production HSTS after HTTPS rollout. Internal mTLS remains planned.
 
 ## Development identity
@@ -70,4 +69,4 @@ See [password and session controls](AUTHENTICATION.md) and [JWT trust boundaries
 
 ## RPC threats
 
-See [gRPC security and operations](GRPC.md). Both listeners are disabled by default. Use explicit plaintext only for isolated synthetic loopback tests. Local processes capable of intercepting traffic or replacing listeners can steal credentials. Never accept destinations from clients. Restrict the future gateway to trusted service addresses. Do not print token-bearing grpcurl responses in shared terminals. HTTP fixture identities are prohibited in wallet RPC mode. Only health streams are exposed. No financial streaming, reflection, TLS fallback or production mode is provided.
+See [gRPC security and operations](GRPC.md). Both listeners are disabled by default. Use explicit plaintext only for isolated synthetic loopback tests. Local processes capable of intercepting traffic or replacing listeners can steal credentials. Never accept destinations from clients. Restrict the gateway to trusted service addresses. Do not print token-bearing grpcurl responses in shared terminals. HTTP fixture identities are prohibited in wallet RPC mode. Only health streams are exposed. No financial streaming, reflection, TLS fallback or production mode is provided.

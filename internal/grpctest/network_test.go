@@ -331,6 +331,9 @@ func TestNetwork(t *testing.T) {
 		t.Fatal("outage replay")
 	}
 	wp.ready(true)
+	auth.ready(false)
+	f.docker("start", f.redis)
+	auth.ready(true)
 	f.docker("stop", "-t", "3", f.pg)
 	wp.ready(false)
 	auth.ready(false)

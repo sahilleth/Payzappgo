@@ -40,3 +40,7 @@ v0.0.0-20260921155816-b14227669459 and golang.org/x/net v0.65.0.
 Project-local generation uses Buf v1.76.0, protoc-gen-go v1.36.12 and
 protoc-gen-go-grpc v1.6.2. grpcurl v1.9.4 is an optional example client.
 Upstream modules and tools retain their respective license notices.
+
+## Episode 10
+
+Gateway routing and rate limiting were independently implemented after reviewing payments origin/ep10 (907908a). Existing reference notices remain applicable. No new modules were added. The gateway reuses go-redis/v9 v9.24.1, gRPC-Go v1.86.0, protobuf-go v1.36.12 and golang-jwt/jwt/v5 v5.4.0. The Redis fixed-window script is local code.

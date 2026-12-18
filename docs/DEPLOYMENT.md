@@ -99,3 +99,7 @@ Follow [local setup](AUTHENTICATION.md) before enabling wallet routes. Provision
 ## Optional RPC
 
 Ensure loopback ports 9081 and 9082 are free or assign unique WALLET_GRPC_PORT and AUTH_GRPC_PORT values. Follow [dual listener startup](GRPC.md) in two separate terminals. Use make smoke-grpc for an isolated network check instead of injecting outages into the development stack. Ctrl-C drains both listeners. Stop both processes before changing keys.
+
+## Local gateway
+
+Follow [gateway setup](GATEWAY.md#run). Start Redis and PostgreSQL first, then auth and wallet with explicit local RPC enablement, then the gateway. Redis on the shared loopback address is mandatory for auth and gateway regardless of REDIS_ENABLED. Deploy matching [quota settings](RATE_LIMITING.md) to each replica. Never expose internal HTTP or RPC listeners publicly. The gateway needs verification material only.

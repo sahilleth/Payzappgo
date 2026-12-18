@@ -41,32 +41,37 @@ type problem struct {
 	message string
 }
 
+const TransactionConflict Kind = "TRANSACTION_CONFLICT"
+
+func Known(k Kind) bool { _, ok := catalog[k]; return ok }
+
 var catalog = map[Kind]problem{
-	EmailTaken:   {409, "Email already registered."},
-	Disabled:     {403, "Account disabled."},
-	Revoked:      {401, "Session is no longer active."},
-	Reuse:        {401, "Session revoked. Sign in again."},
-	Refresh:      {401, "Invalid refresh token."},
-	Expired:      {401, "Access token expired."},
-	Token:        {401, "Invalid access token."},
-	Credentials:  {401, "Invalid email or password."},
-	AuthRequired: {401, "Bearer authentication required."},
-	Reused:       {409, "This key was used for a different request."},
-	Invalid:      {400, "The request is invalid."},
-	Validation:   {422, "Validation failed."},
-	Media:        {415, "Expected application/json."},
-	Large:        {413, "The request body is too large."},
-	Unauthorized: {401, "Authentication is required."},
-	Forbidden:    {403, "Access is denied."},
-	Missing:      {404, "Resource not found."},
-	Method:       {405, "Method not allowed."},
-	Conflict:     {409, "The operation conflicts with existing state."},
-	Limited:      {429, "Too many requests."},
-	Funds:        {422, "Insufficient funds."},
-	Unavailable:  {503, "Service unavailable."},
-	Timeout:      {504, "The request deadline expired."},
-	Internal:     {500, "Internal server error."},
-	Uncertain:    {500, "The transaction outcome is unknown. Verify its status before any further action."},
+	TransactionConflict: {409, "Concurrent transaction conflict."},
+	EmailTaken:          {409, "Email already registered."},
+	Disabled:            {403, "Account disabled."},
+	Revoked:             {401, "Session is no longer active."},
+	Reuse:               {401, "Session revoked. Sign in again."},
+	Refresh:             {401, "Invalid refresh token."},
+	Expired:             {401, "Access token expired."},
+	Token:               {401, "Invalid access token."},
+	Credentials:         {401, "Invalid email or password."},
+	AuthRequired:        {401, "Bearer authentication required."},
+	Reused:              {409, "This key was used for a different request."},
+	Invalid:             {400, "The request is invalid."},
+	Validation:          {422, "Validation failed."},
+	Media:               {415, "Expected application/json."},
+	Large:               {413, "The request body is too large."},
+	Unauthorized:        {401, "Authentication is required."},
+	Forbidden:           {403, "Access is denied."},
+	Missing:             {404, "Resource not found."},
+	Method:              {405, "Method not allowed."},
+	Conflict:            {409, "The operation conflicts with existing state."},
+	Limited:             {429, "Too many requests."},
+	Funds:               {422, "Insufficient funds."},
+	Unavailable:         {503, "Service unavailable."},
+	Timeout:             {504, "The request deadline expired."},
+	Internal:            {500, "Internal server error."},
+	Uncertain:           {500, "The transaction outcome is unknown. Verify its status before any further action."},
 }
 
 // InvalidField carries a field identifier, never the submitted value.

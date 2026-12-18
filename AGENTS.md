@@ -95,3 +95,7 @@ Keep credentials, token digests and session events in the independent auth datab
 ## RPC contracts
 
 Keep api/proto versioned. Never edit generated stubs or replace the v1 compatibility baseline during normal generation. Run make proto-generate, proto-check, proto-lint and proto-breaking. Keep all new application methods protected by default. Require explicit loopback plaintext opt-in in development or test. Reuse the authenticated subject, typed mutation inputs and JSON receipts across transports. Never replay refresh requests automatically. Run make test-grpc, test-grpc-integration, test-grpc-concurrency and smoke-grpc. Keep docs/GRPC.md and docs/PROTOBUF.md current.
+
+## Gateway boundary
+
+Keep the gateway loopback only and free of SQL, signing keys and financial logic. Use fixed generated RPC clients and explicitly classified routes. Preserve downstream verification and auth-service admission across transports. Redis failure must close admission. Run make test-gateway, test-rate-limit, test-gateway-integration, test-gateway-concurrency and smoke-gateway. Validate all three API specs. Only disposable fixtures may interrupt dependencies or clear counters.

@@ -28,7 +28,7 @@ func (h correlated) WithGroup(g string) slog.Handler      { return correlated{h.
 func safe(_ []string, a slog.Attr) slog.Attr {
 	switch a.Key {
 	case slog.TimeKey, slog.MessageKey, slog.LevelKey, slog.SourceKey,
-		"service", "environment", "request_id", "method", "route", "status", "bytes", "duration", "address", "committed", "outcome":
+		"service", "environment", "request_id", "method", "route", "status", "bytes", "duration", "address", "committed", "outcome", "forced", "service_target", "quota", "application_code":
 		return a
 	case "error":
 		return slog.String("error", "redacted")

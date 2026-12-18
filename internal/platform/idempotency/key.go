@@ -30,7 +30,7 @@ type Key struct {
 }
 
 func New(owner uuid.UUID, op string, resource uuid.UUID, values []string, request any) (Key, error) {
-	if owner == uuid.Nil || len(values) != 1 || !valid.MatchString(values[0]) {
+	if owner == uuid.Nil || !ValidHeader(values) {
 		return Key{}, ErrKey
 	}
 	k := Key{Owner: owner, Operation: op, Digest: sha256.Sum256([]byte(values[0]))}
@@ -55,3 +55,5 @@ type Cache interface {
 	Read(context.Context, Key) []byte
 	Remember(context.Context, Key, []byte)
 }
+
+func ValidHeader(values []string) bool { return len(values) == 1 && valid.MatchString(values[0]) }

@@ -13,8 +13,11 @@ and the account_balances view in the configured PostgreSQL database.
 cmd/migrate applies db/migrations independently of HTTP startup. SQL triggers
 enforce posting. See [the ledger ER diagram](LEDGER.md#schema).
 
+## Gateway
+The [HTTP gateway](GATEWAY.md) calls auth and wallet through reusable local RPC connections. Redis independently protects gateway and backend auth work. Only wallet posts money and stores durable receipts.
+
 ## Planned
-The REST gateway will route authenticated requests. Wallet will add holds. Transfer will coordinate
+Wallet will add holds. Transfer will coordinate
 sagas. Notification and webhook will consume events for independent deliveries.
 Planned infrastructure includes a transactional outbox,
 NATS JetStream, OpenTelemetry, Prometheus, Grafana, Jaeger, k6, GitHub Actions,

@@ -129,3 +129,7 @@ See [auth OpenAPI](../api/auth.v1.json). Under /v1/auth, POST register returns 2
 ## gRPC v1
 
 [RPC inventory, metadata, error mapping and examples](GRPC.md) accompany the two HTTP OpenAPI specifications. AuthService and WalletService use [versioned contracts](PROTOBUF.md). REST and RPC share operation identifiers. Always reuse the original idempotency key and business input for recovery.
+
+## Gateway REST
+
+The [gateway specification](../api/gateway.v1.json) combines the [13 RPC mappings](GATEWAY.md#routes) with local HTTP probes. Use one Bearer header for protected calls and one Idempotency-Key for wallet mutations. Gateway quota rejection adds Retry-After when available. Redis admission failure returns 503. The direct auth registration and refresh contracts now include 429.
